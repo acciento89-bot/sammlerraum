@@ -11,7 +11,7 @@ export SAMMLERRAUM_WEB_PORT=3349 MIGRATION_MODE=scratch SAMMLERRAUM_MIGRATION_AP
 export SAMMLERRAUM_WEB_IMAGE="$(docker image inspect sammlerraum-web-ci --format '{{.Id}}')"
 export SAMMLERRAUM_WORKER_IMAGE="$(docker image inspect sammlerraum-worker-ci --format '{{.Id}}')"
 export SAMMLERRAUM_MIGRATION_IMAGE="$(docker image inspect sammlerraum-migration-ci --format '{{.Id}}')"
-export SAMMLERRAUM_DB_IMAGE="$(docker image inspect postgres:17-bookworm --format '{{index .RepoDigests 0}}')"
+export SAMMLERRAUM_DB_IMAGE="$(docker image inspect postgres:17.11-bookworm --format '{{index .RepoDigests 0}}')"
 export SAMMLERRAUM_ENV_FILE="${RUNNER_TEMP:?}/sammlerraum-stack-${GITHUB_RUN_ID}.env"
 private_config="${RUNNER_TEMP}/sammlerraum-stack-${GITHUB_RUN_ID}.json"
 umask 077
