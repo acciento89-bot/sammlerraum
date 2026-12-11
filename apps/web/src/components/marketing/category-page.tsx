@@ -106,6 +106,39 @@ async function CollectorCategoryPage({
           </article>
         ))}
       </div>
+      {locale === "de" && category.key === "coins" && (
+        <section className="marketing-card" aria-labelledby="coin-import-example">
+          <h2 id="coin-import-example">Münzsammlung aus Excel übernehmen</h2>
+          <p>
+            Hast du deine Münzen schon in Excel erfasst? Ordne beim Import die Spalten zu und
+            prüfe die Vorschau, bevor du die Einträge übernimmst.
+          </p>
+          <table style={{ width: "100%", maxWidth: "30rem", textAlign: "left" }}>
+            <caption>Beispielvorschau: 3 Einträge, 4 Münzen</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name in Excel → Titel</th>
+                <th scope="col">Anzahl → Menge</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>2 Euro · Deutschland · 2002</td>
+                <td>2</td>
+              </tr>
+              <tr>
+                <td>1 Euro · Österreich · 2002</td>
+                <td>1</td>
+              </tr>
+              <tr>
+                <td>50 Cent · Frankreich · 2002</td>
+                <td>1</td>
+              </tr>
+            </tbody>
+          </table>
+          <p>Fiktive Beispieldaten. Für die Vorschau hier brauchst du kein Konto.</p>
+        </section>
+      )}
       <div className="form-actions">
         <Link className="primary-link" href={`/${locale}/register`}>
           {t("create")}
