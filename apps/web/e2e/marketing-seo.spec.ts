@@ -95,3 +95,24 @@ for (const locale of ["de", "en"] as const) {
     );
   });
 }
+
+test("German coin page previews an Excel import before registration", async ({ page }) => {
+  test.skip(!enabled, "Dedicated read-only compiled marketing fixture");
+  await page.goto("/de/sammeln/muenzen");
+  const section = page.getByRole("region", { name: "Münzsammlung aus Excel übernehmen" });
+  await expect(section).toBeVisible();
+  const preview = section.getByRole("table", { name: "Beispielvorschau: 3 Einträge, 4 Münzen" });
+  await expect(preview.getByRole("row")).toHaveCount(4);
+  await expect(preview.getByRole("columnheader", { name: "Name in Excel → Titel" })).toBeVisible();
+  await expect(preview.getByRole("columnheader", { name: "Anzahl → Menge" })).toBeVisible();
+  await expect(preview.locator("tbody tr td:last-child")).toHaveText(["2", "1", "1"]);
+  await expect(page.getByRole("link", { name: de.Categories.create })).toHaveAttribute(
+    "href",
+    "/de/register",
+  );
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await page.goto("/de/sammeln/briefmarken");
+  await expect(section).toHaveCount(0);
+  await page.goto("/en/collecting/coins");
+  await expect(section).toHaveCount(0);
+});
