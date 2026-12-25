@@ -2042,6 +2042,7 @@ model ConsumerRightsRequest {
   affectedUserId String?
   deliveries ConsumerRightsMail[]
   reviews ConsumerRightsReview[]
+  confirmation ConsumerContractConfirmation?
 
   @@index([status, receivedAt])
   @@index([email, receivedAt])
@@ -2081,4 +2082,30 @@ model ConsumerRightsReview {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([requestId,createdAt])
+}
+
+model ConsumerContractSnapshot {
+  operationId String @id @db.Uuid
+  subjectId String
+  provider String
+  seal String @db.Char(64)
+  snapshot Json
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+  confirmation ConsumerContractConfirmation?
+}
+model ConsumerContractConfirmation {
+  operationId String @id @db.Uuid
+  snapshot ConsumerContractSnapshot @relation(fields:[operationId],references:[operationId],onDelete:Restrict,onUpdate:NoAction)
+  requestId String @unique @db.Uuid
+  request ConsumerRightsRequest @relation(fields:[requestId],references:[id],onDelete:Restrict,onUpdate:NoAction)
+  provider String
+  sessionId String
+  subscriptionId String
+  eventId String
+  digest String @db.Char(64)
+  completedAt DateTime @db.Timestamptz(3)
+  serviceStartNotBefore DateTime @db.Timestamptz(3)
+  @@unique([provider,sessionId])
+  @@unique([provider,subscriptionId])
+  @@unique([provider,eventId])
 }
