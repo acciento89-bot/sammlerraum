@@ -5,6 +5,7 @@
   --museum-brass-dark: #633b0a;
   --museum-burgundy: #662d35;
   --museum-teal: #294d48;
+  --museum-copy-muted: #514637;
   --ink: #30271f;
   --muted: #685c4d;
   --paper: #f7f1e5;
@@ -241,7 +242,7 @@ body[data-sammlerraum-theme="museum"] {
 }
 .collector-hub .hub-welcome-copy > p:not(.hub-kicker) {
   font-size: 17px;
-  color: var(--muted);
+  color: var(--museum-copy-muted);
   line-height: 1.55;
   margin-bottom: 24px;
   max-width: 45ch;
@@ -464,7 +465,7 @@ body[data-sammlerraum-theme="museum"] {
   border-radius: 4px;
 }
 .collector-hub .hub-real-community p {
-  color: var(--muted);
+  color: var(--museum-copy-muted);
   font-size: 13px;
 }
 .collector-hub .hub-side-note {
@@ -934,6 +935,11 @@ body[data-sammlerraum-theme="museum"] {
   align-items: center;
 }
 .consumer-rights-links a {
+  display: inline-flex;
+  align-items: center;
+  min-width: 24px;
+  min-height: 32px;
+  padding: 3px 4px;
   font-weight: 700;
   text-decoration: underline;
   text-underline-offset: 0.2em;

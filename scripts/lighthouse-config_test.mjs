@@ -82,6 +82,27 @@ test("museum homepage community and privacy note normal text has WCAG AA contras
   }
 });
 
+test("actual museum hero and community copy cannot inherit a competing root palette", () => {
+  for (const [selector, surface] of [
+    [".collector-hub .hub-welcome-copy > p:not(.hub-kicker)", ".collector-hub .hub-welcome"],
+    [".collector-hub .hub-real-community p", ".collector-hub .hub-real-community"],
+  ]) {
+    const token = declarations(museum, selector, "color");
+    assert.equal(token, "var(--museum-copy-muted)", selector);
+    for (const name of ["globals.css", "collector-hub.css", "collector-design.css"]) {
+      assert.equal(readCss(name).includes("--museum-copy-muted:"), false, name);
+    }
+    const fg = luminance(resolveColor(token));
+    const bg = luminance(resolveColor(declarations(museum, surface, "background")));
+    assert.ok((Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05) >= 5, selector);
+  }
+});
+test("footer consumer-rights links have standalone, comfortably-sized tap targets", () => {
+  assert.equal(declarations(museum, ".consumer-rights-links a", "display"), "inline-flex");
+  assert.ok(parseInt(declarations(museum, ".consumer-rights-links a", "min-height"), 10) >= 32);
+  assert.ok(parseInt(declarations(museum, ".consumer-rights-links a", "min-width"), 10) >= 24);
+});
+
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -97,7 +118,28 @@ test("failed Lighthouse reporting prints only owned public route and audit IDs",
         accessibility: { score: 0.92, auditRefs: [{ id: "color-contrast", weight: 7 }] },
       },
       audits: {
-        "color-contrast": { id: "color-contrast", score: 0, details: { node: "SECRET_SENTINEL" } },
+        "color-contrast": {
+          id: "color-contrast",
+          score: 0,
+          details: {
+            items: [
+              {
+                node: { selector: "div.hub-main > p.hub-copy", snippet: "SECRET_SENTINEL" },
+                subItems: {
+                  items: [
+                    {
+                      relatedNode: {
+                        selector: "section.hub-welcome",
+                        explanation: "SECRET_SENTINEL",
+                      },
+                    },
+                  ],
+                },
+              },
+              { node: { selector: 'input[value="SECRET_SENTINEL"]' } },
+            ],
+          },
+        },
       },
     };
     writeFileSync(join(dir, ".lighthouseci/lhr-1.json"), JSON.stringify(report));
@@ -111,7 +153,14 @@ test("failed Lighthouse reporting prints only owned public route and audit IDs",
       { cwd: dir, encoding: "utf8" },
     );
     assert.equal(run.status, 0);
-    assert.equal(run.stdout.trim(), "Lighthouse /de accessibility=0.92: color-contrast");
+    assert.equal(
+      run.stdout.trim(),
+      [
+        "Lighthouse /de accessibility=0.92: color-contrast",
+        "Lighthouse /de color-contrast selector: div.hub-main > p.hub-copy",
+        "Lighthouse /de color-contrast related selector: section.hub-welcome",
+      ].join("\n"),
+    );
     assert.equal(run.stderr, "");
   } finally {
     rmSync(dir, { recursive: true, force: true });
