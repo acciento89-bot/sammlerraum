@@ -15,7 +15,7 @@ test("compiled community endpoints bind real cookies, enforce current public vis
 }) => {
   test.skip(!enabled, "Owned local auth fixtures only");
   const db = createPrismaClient(databaseUrl),
-    ids = [randomUUID(), randomUUID()],
+    ids: [string, string] = [randomUUID(), randomUUID()],
     contexts: APIRequestContext[] = [],
     addresses: Awaited<ReturnType<typeof credentialRateLimitFixture>>[] = [],
     password = "own-community-cookie-test-password";
@@ -282,16 +282,17 @@ test("compiled community endpoints bind real cookies, enforce current public vis
       ["RESTORED", restoreStatement],
     ] as const) {
       const record = statements.find((row) => row.receipt.includes(statement.basisDetail));
-      expect(record?.declaration).toMatchObject({ commentId: comment.id, action, ...statement });
-      expect(record?.receipt).toContain(statement.facts);
-      expect(record?.receipt).not.toContain("Own browser test report");
-      expect(record?.deliveries).toEqual(
+      if (!record) throw new Error(`Missing persisted moderation statement for ${action}`);
+      expect(record.declaration).toMatchObject({ commentId: comment.id, action, ...statement });
+      expect(record.receipt).toContain(statement.facts);
+      expect(record.receipt).not.toContain("Own browser test report");
+      expect(record.deliveries).toEqual(
         expect.arrayContaining([
           expect.objectContaining({ kind: "OPERATOR" }),
           expect.objectContaining({
             kind: "STATEMENT",
             targetEmail: `${ids[0]}@example.invalid`,
-            messageText: record?.receipt,
+            messageText: record.receipt,
           }),
         ]),
       );
