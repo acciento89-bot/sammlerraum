@@ -185,7 +185,10 @@ jobs:
       - name: Verify public-page Lighthouse SEO accessibility best practices and performance
         run: |
           node --test scripts/lighthouse-config_test.mjs scripts/standalone-assets_test.mjs
-          pnpm lighthouse:ci
+          if ! pnpm lighthouse:ci; then
+            node scripts/lighthouse-failure-summary.mjs || echo "Lighthouse summary unavailable"
+            exit 1
+          fi
       - name: Preserve actual SEO browser and Lighthouse evidence
         uses: actions/upload-artifact@v4
         with:

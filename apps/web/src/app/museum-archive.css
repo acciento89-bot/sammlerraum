@@ -463,6 +463,15 @@ body[data-sammlerraum-theme="museum"] {
   border-color: var(--line);
   border-radius: 4px;
 }
+.collector-hub .hub-real-community p {
+  color: var(--muted);
+  font-size: 13px;
+}
+.collector-hub .hub-side-note {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.55;
+}
 .collector-hub .hub-real-community > svg,
 .collector-hub .hub-side-icon {
   color: var(--museum-brass);
