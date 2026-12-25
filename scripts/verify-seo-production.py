@@ -40,7 +40,7 @@ def marketing_pages():
     for key, paths in [('home', {'de': '/de', 'en': '/en'}), ('features', {'de': '/de/funktionen', 'en': '/en/features'}), ('pricing', {'de': '/de/preise', 'en': '/en/pricing'}), ('coins', {'de': '/de/sammeln/muenzen', 'en': '/en/collecting/coins'})]:
         for locale in ['de', 'en']:
             text = json.loads((ROOT / 'apps/web/messages' / (locale + '.json')).read_text())
-            heading = text['Home']['title'] if key == 'home' else text['SEO']['featuresTitle'] if key == 'features' else text['Billing']['pricingTitle'] if key == 'pricing' else text['Categories']['pages']['coins']['title']
+            heading = text['CollectorHub']['title'] if key == 'home' else text['SEO']['featuresTitle'] if key == 'features' else text['Billing']['pricingTitle'] if key == 'pricing' else text['Categories']['pages']['coins']['title']
             rows.append({'path': paths[locale], 'paths': paths, 'locale': locale, 'heading': heading})
     return rows
 

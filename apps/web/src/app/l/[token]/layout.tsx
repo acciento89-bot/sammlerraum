@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
+import "../../globals.css";
+import "../../museum-archive.css";
 
 export const metadata: Metadata = {
   robots: { index: false, follow: false },
@@ -9,7 +11,7 @@ export const metadata: Metadata = {
 export default function ScanLayout({ children }: { children: ReactNode }) {
   return (
     <html>
-      <body>{children}</body>
+      <body data-sammlerraum-theme="museum">{children}</body>
     </html>
   );
 }

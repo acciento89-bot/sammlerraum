@@ -63,6 +63,8 @@ class RealHttpProtocol(unittest.TestCase):
         canonical = BASE + (expected['path'] if expected else path)
         if cls.mutation == 'wrong-canonical': canonical = BASE + '/de/unrelated'
         if cls.mutation == 'wrong-locale': locale = 'xx'
+        if cls.mutation == 'old-home-heading' and path in ['/de', '/en']:
+            title = 'Willkommen im Sammlerraum!' if path == '/de' else 'Welcome to Sammlerraum!'
         if cls.mutation == 'wrong-fixture-heading' and path in [PROFILE,COLLECTION,ITEM,OFF]: title = 'Wrong unrelated page'
         links = '<link rel="canonical" href="' + canonical + '">' + ''.join('<link rel="alternate" hreflang="' + lang + '" href="' + BASE + p + '">' for lang, p in [('de-DE', paths['de']), ('en', paths['en']), ('x-default', paths['de'])])
         html = '<html lang="' + locale + '"><head>' + links + '<meta name="robots" content="' + ('index, follow' if index else 'noindex, follow') + '"><meta property="og:image" content="' + BASE + '/' + locale + '/opengraph-image"></head><body><h1>' + title + '</h1></body></html>'
@@ -77,6 +79,15 @@ class RealHttpProtocol(unittest.TestCase):
     def run_gate(self, fixtures=FIXTURES): return m.verify(BASE, fixtures, fetch=self.transport)
     def test_01_real_http_valid_metadata_sitemaps_private_fixtures_and_png_pass_read_only(self):
         result = self.run_gate(); self.assertTrue(result['passed'], result); self.assertEqual(set(self.methods), {'GET'})
+    def test_home_markers_match_the_approved_museum_copy(self):
+        homes = {p['locale']: p['heading'] for p in m.marketing_pages() if p['path'] in ['/de', '/en']}
+        self.assertEqual(homes, {'de': 'Deine Sammlung. Deine Geschichten.', 'en': 'Your collection. Your stories.'})
+    def test_old_home_heading_fails_even_with_correct_canonical_and_language(self):
+        type(self).mutation = 'old-home-heading'
+        result = self.run_gate()
+        self.assertFalse(result['passed'])
+        failures = {c['check'] for c in result['checks'] if not c['passed']}
+        self.assertEqual(failures, {'marketing_de', 'marketing_en'})
     def test_02_rejects_wrong_page_canonical_and_locale(self):
         for mutation in ['wrong-canonical', 'wrong-locale', 'wrong-fixture-heading']:
             type(self).mutation = mutation; self.assertFalse(self.run_gate()['passed'])

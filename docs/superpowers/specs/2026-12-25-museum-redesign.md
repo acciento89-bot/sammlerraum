@@ -1,0 +1,2 @@
+# Sammlerraum Museumsarchiv
+Approved A+B direction: archival cream, warm brass, serif headings, editorial object photography, with the modern image mosaic from B. Real desktop/mobile and bilingual navigation. Keep all existing feature paths, legal text, billing, authentication, privacy/access decisions and data workflows. No new public business phone; the existing imprint-only number remains unchanged pending legal review. Local independent checkout only, no production data/credentials/push/deploy. Use existing illustration assets rather than inventing catalog records.

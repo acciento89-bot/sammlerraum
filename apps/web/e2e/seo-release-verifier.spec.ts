@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { randomUUID } from "node:crypto";
-import { execFileSync } from "node:child_process";
+import { spawnSync } from "node:child_process";
 import { mkdir, writeFile, readFile, unlink } from "node:fs/promises";
 import { resolve } from "node:path";
 import { searchFixture, cleanupSearchFixture, db, enabled } from "./support/search-fixture";
@@ -77,7 +77,7 @@ test("read-only release verifier consumes the actual compiled application and ow
     };
     await mkdir(privateDir, { recursive: true, mode: 0o700 });
     await writeFile(manifestPath, JSON.stringify(manifest), { mode: 0o600 });
-    execFileSync(
+    const driver = spawnSync(
       "python3",
       [
         resolve("../../scripts/test-seo-release-driver.py"),
@@ -93,7 +93,19 @@ test("read-only release verifier consumes the actual compiled application and ow
         stdio: ["ignore", "pipe", "pipe"],
       },
     );
-    const result = JSON.parse(await readFile(receiptPath, "utf8"));
+    // Emit only closed verifier check labels, never captured manifest paths or response bodies.
+    // Preserve the driver's exit-code gate and the independent receipt assertions.
+    const result = JSON.parse(
+      await readFile(receiptPath, "utf8").catch(() => {
+        throw new Error("Read-only SEO verifier did not produce its receipt");
+      }),
+    );
+    const failures = (result.checks as { check: string; passed: boolean }[])
+      .filter((check) => !check.passed)
+      .map((check) => check.check)
+      .filter((label) => /^[a-z0-9_]+$/u.test(label));
+    expect(driver.error, "Read-only SEO verifier process error").toBeUndefined();
+    expect(driver.status, `Read-only SEO verifier failed checks: ${failures.join(", ")}`).toBe(0);
     expect(result.passed).toBe(true);
     expect(result.scope).toContain("compiled local application");
     expect(result.searchConsoleOwnershipProven).toBe(false);

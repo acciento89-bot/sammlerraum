@@ -4,6 +4,7 @@ import { readFileSync } from "node:fs";
 import { test, expect } from "@playwright/test";
 import { createBillingSessionService } from "@sammlerraum/domain/billing/session-service";
 import { searchFixture, cleanupSearchFixture, db, origin, enabled } from "./support/search-fixture";
+import { assertNewCheckoutClosed } from "./support/closed-checkout-fixture";
 // Explicit synthetic product policy, never an application test-mode feature bypass.
 process.env.BILLING_PLAN_LIMITS ??= readFileSync(
   new URL("../../../packages/testing/fixtures/billing-browser-policy.json", import.meta.url),
@@ -64,7 +65,7 @@ for (const locale of ["de", "en"] as const) {
 }
 
 for (const locale of ["de", "en"] as const) {
-  test(`${locale}: public configured offers and own checkout keep prices out of client input`, async ({
+  test(`${locale}: public configured offers remain visible and closed checkout rejects client prices`, async ({
     page,
   }, info) => {
     test.skip(
@@ -109,30 +110,7 @@ for (const locale of ["de", "en"] as const) {
       expect(signed.status()).toBe(200);
       await page.goto(`/${locale}/account/billing`);
       await expect(page.getByTestId("billing-usage-ITEM_CREATE")).toContainText("1 / 1");
-      await page.route("https://checkout.stripe.com/**", (route) =>
-        route.fulfill({
-          status: 200,
-          contentType: "text/plain",
-          body: "Offline QA checkout: no payment",
-        }),
-      );
-      const sent = page.waitForRequest(
-        (request) =>
-          new URL(request.url()).pathname === "/api/v1/billing/checkout" &&
-          request.method() === "POST",
-      );
-      await page.getByTestId("billing-offer-MONTHLY").getByRole("button").click();
-      const request = await sent;
-      expect(request.postDataJSON()).toEqual({
-        locale,
-        cadence: "MONTHLY",
-        requestKey: expect.any(String),
-      });
-      await expect(page).toHaveURL(/^https:\/\/checkout\.stripe\.com\/c\/pay\/offline_/u);
-      expect(
-        await db!
-          .$queryRaw`SELECT count(*)::int AS count FROM "BillingSubscription" WHERE "subjectId"=${f.ownerId}`,
-      ).toEqual([{ count: 0 }]);
+      await assertNewCheckoutClosed(page, db!, f.ownerId, locale, origin);
       await page.goto(`/${locale}/account/billing?checkout=success`);
       await expect(page.getByTestId("billing-plan")).toHaveText("Free");
       expect(

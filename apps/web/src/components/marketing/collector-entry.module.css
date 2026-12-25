@@ -1,6 +1,6 @@
 .entry {
-  --ink: #17263c;
-  --gold: #edc85b;
+  --ink: #30271f;
+  --gold: #e8c588;
   color: var(--ink);
   max-width: 1280px;
   margin: 0 auto;
@@ -28,7 +28,7 @@
 .lead {
   font-size: 1.14rem;
   line-height: 1.7;
-  color: #4d5868;
+  color: var(--muted);
   max-width: 34rem;
   margin-bottom: 2rem;
 }
@@ -38,22 +38,22 @@
   justify-content: center;
   gap: 2rem;
   padding: 1.1rem 1.7rem;
-  background: linear-gradient(135deg, #ffe78f, #e9bd45);
-  border: 1px solid #d4ac42;
-  border-radius: 999px;
-  box-shadow: 0 7px 20px #bf9a3229;
-  color: #17263c;
+  background: var(--museum-brass);
+  border: 1px solid var(--museum-brass);
+  border-radius: 5px;
+  box-shadow: none;
+  color: #fff;
   font-weight: 800;
   text-decoration: none;
   min-height: 52px;
 }
 .primary:hover {
-  background: #ffe696;
+  background: var(--museum-brass-dark);
   transform: translateY(-1px);
 }
 .primary:focus-visible,
 .secondary:focus-visible {
-  outline: 3px solid #345d89;
+  outline: 3px solid var(--museum-teal);
   outline-offset: 4px;
 }
 .assurance {
@@ -82,12 +82,12 @@
 }
 .preview {
   padding: 1.6rem;
-  border-radius: 28px;
-  background: radial-gradient(ellipse at top right, #35496b, #142137 65%);
-  box-shadow: 0 24px 50px #1421372b;
-  border: 1px solid #566480;
+  border-radius: 6px;
+  background: #3b2b22;
+  box-shadow: 0 16px 35px #3b2b2220;
+  border: 1px solid #9a7f61;
   color: #fffaf0;
-  transform: rotate(1deg);
+  transform: none;
 }
 .previewHeading {
   display: flex;
@@ -121,7 +121,7 @@
 .cards article {
   min-width: 0;
   background: #fffaf0;
-  color: #17263c;
+  color: var(--ink);
   border-radius: 14px;
   overflow: hidden;
   box-shadow: 0 6px 14px #0002;
@@ -170,7 +170,7 @@
 .organised p {
   font-size: 0.8rem;
   line-height: 1.65;
-  color: #c3ccda;
+  color: #e6d3bc;
 }
 .organised strong {
   color: #fffaf0;
@@ -195,7 +195,7 @@
 .value p {
   font-size: 0.97rem;
   line-height: 1.7;
-  color: #556070;
+  color: var(--muted);
 }
 .start {
   display: grid;
@@ -239,7 +239,7 @@
 }
 .start li span {
   font-size: 0.9rem;
-  color: #586170;
+  color: var(--muted);
   line-height: 1.6;
   margin-top: 0.25rem;
 }
@@ -248,7 +248,7 @@
   background: #eee8db;
   border: 1px solid #dcd3c2;
   text-align: center;
-  border-radius: 24px;
+  border-radius: 6px;
   margin-bottom: 2rem;
 }
 .final h2 {
@@ -259,7 +259,7 @@
   max-width: 35rem;
 }
 .final p {
-  color: #515a68;
+  color: var(--muted);
   line-height: 1.6;
   max-width: 36rem;
   margin: 1rem auto 1.5rem;
@@ -269,7 +269,7 @@
   margin-top: 1.2rem;
   font-size: 0.85rem;
   text-decoration: underline;
-  color: #273f60;
+  color: var(--museum-teal);
 }
 @media (max-width: 850px) {
   .entry {

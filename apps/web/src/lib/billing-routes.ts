@@ -13,6 +13,7 @@ export function createBillingRouteHandlers(dependencies: {
   appOrigin: string;
   getSession(headers: Headers): Promise<{ user: { id: string } } | null>;
   getService(): Service;
+  allowCheckout?(cadence: "MONTHLY" | "YEARLY"): boolean;
 }) {
   const create = (purpose: "CHECKOUT" | "PORTAL") =>
     apiRoute(async (request: Request) => {
@@ -36,6 +37,11 @@ export function createBillingRouteHandlers(dependencies: {
           ? z.strictObject({ ...common, cadence: z.enum(["MONTHLY", "YEARLY"]) })
           : z.strictObject(common)
       ).parse(value);
+      if (purpose === "CHECKOUT" && dependencies.allowCheckout) {
+        const cadence = "cadence" in input ? input.cadence : undefined;
+        if ((cadence !== "MONTHLY" && cadence !== "YEARLY") || !dependencies.allowCheckout(cadence))
+          throw new ApiError("BILLING_UNAVAILABLE", 503, "New direct checkout is unavailable");
+      }
       try {
         const service = dependencies.getService();
         const result = await (purpose === "CHECKOUT"

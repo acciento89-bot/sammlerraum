@@ -16,6 +16,12 @@ export function AccountNav({ locale }: { locale: string }) {
       <a href={`/${locale}/account/profile`}>{t("profile")}</a>
       <a href={`/${locale}/account/security`}>{t("security")}</a>
       <a href={`/${locale}/account/billing`}>{t("billing")}</a>
+      <a href={"/" + locale + "/account/moderation-decisions"}>
+        {locale === "de" ? "Moderationsentscheidungen" : "Moderation decisions"}
+      </a>
+      <a href={"/" + locale + "/account/contract-documents"}>
+        {locale === "de" ? "Vertragsbestätigungen" : "Contract confirmations"}
+      </a>
       <button
         onClick={async () => {
           clearSearchSession();

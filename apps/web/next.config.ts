@@ -13,6 +13,8 @@ export default withNextIntl({
         "/share/:token",
         "/:locale(de|en)/locations/:locationId",
         "/:locale(de|en)/locations/:locationId/label",
+        "/:locale(de|en)/admin/consumer-rights",
+        "/:locale(de|en)/consumer-rights/:kind",
       ].map((source) => ({
         source,
         headers: [

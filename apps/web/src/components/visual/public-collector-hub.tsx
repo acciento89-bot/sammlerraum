@@ -59,23 +59,78 @@ export async function PublicCollectorHub({ locale }: { locale: "de" | "en" }) {
       </aside>
       <div className="hub-main">
         <section className="hub-welcome" aria-labelledby="page-title">
-          <Image
-            src="/art/community-hero.webp"
-            width={1800}
-            height={600}
-            alt=""
-            sizes="(max-width: 520px) 960px, (max-width: 1000px) 100vw, calc(100vw - 280px)"
-            preload
-          />
           <div className="hub-welcome-copy">
             <p className="hub-kicker">{t("eyebrow")}</p>
             <h1 id="page-title">{t("title")}</h1>
             <p>{t("intro")}</p>
-            <Link className="hub-gold-button" href={`/${locale}/register`}>
-              {t("join")}
-              <Icon name="arrow" />
-            </Link>
+            <div className="hub-archive-actions">
+              <Link className="hub-gold-button" href={`/${locale}/register`}>
+                {t("join")}
+                <Icon name="arrow" />
+              </Link>
+              <Link
+                className="hub-archive-secondary"
+                href={PUBLIC_MARKETING_PAGES.features[locale]}
+              >
+                {locale === "de" ? "Funktionen entdecken" : "Explore features"}
+              </Link>
+            </div>
           </div>
+          <div className="hub-archive-mosaic" aria-hidden="true">
+            <Image
+              src="/art/categories/coins.webp"
+              width={640}
+              height={780}
+              alt=""
+              sizes="(max-width: 680px) 55vw, 35vw"
+              preload
+            />
+            <Image
+              src="/art/modern-watch.webp"
+              width={640}
+              height={780}
+              alt=""
+              sizes="(max-width: 680px) 30vw, 18vw"
+            />
+            <Image
+              src="/art/stamps.webp"
+              width={640}
+              height={780}
+              alt=""
+              sizes="(max-width: 680px) 30vw, 18vw"
+            />
+          </div>
+        </section>
+        <section className="hub-category-card museum-category-shelf">
+          <h2>{t("categoriesTitle")}</h2>
+          <ul>
+            {categories.map((item) => {
+              const page = CATEGORY_PAGES.find((p) => p.key === item.key)!;
+              return (
+                <li key={item.key}>
+                  <Link href={categoryPath(locale, page[locale].slug)}>
+                    <span>
+                      <img
+                        src={`/art/categories/${item.image}.webp`}
+                        width="320"
+                        height="240"
+                        alt=""
+                        loading="lazy"
+                      />
+                    </span>
+                    {page[locale].name}
+                    <Icon name="arrow" />
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+          <Link
+            className="hub-all-categories"
+            href={`${PUBLIC_MARKETING_PAGES.features[locale]}#category-links-heading`}
+          >
+            {t("allCategories")} <Icon name="arrow" />
+          </Link>
         </section>
         <nav className="hub-benefits" aria-label={t("possibilities")}>
           {(
@@ -182,37 +237,6 @@ export async function PublicCollectorHub({ locale }: { locale: "de" | "en" }) {
                 <Icon name="lock" />
                 {t("privacyNote")}
               </small>
-            </section>
-            <section className="hub-side-card hub-category-card">
-              <h2>{t("categoriesTitle")}</h2>
-              <ul>
-                {categories.map((item) => {
-                  const page = CATEGORY_PAGES.find((p) => p.key === item.key)!;
-                  return (
-                    <li key={item.key}>
-                      <Link href={categoryPath(locale, page[locale].slug)}>
-                        <span>
-                          <img
-                            src={`/art/categories/${item.image}.webp`}
-                            width="40"
-                            height="40"
-                            alt=""
-                            loading="lazy"
-                          />
-                        </span>
-                        {page[locale].name}
-                        <Icon name="arrow" />
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-              <Link
-                className="hub-all-categories"
-                href={`${PUBLIC_MARKETING_PAGES.features[locale]}#category-links-heading`}
-              >
-                {t("allCategories")} <Icon name="arrow" />
-              </Link>
             </section>
             <section className="hub-tip">
               <Icon name="spark" />

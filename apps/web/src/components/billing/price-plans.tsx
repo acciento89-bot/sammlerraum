@@ -16,6 +16,7 @@ export function PricePlans({
   policy,
   offers,
   choose,
+  checkoutAllowed,
   busy = false,
 }: {
   locale: "de" | "en";
@@ -23,6 +24,7 @@ export function PricePlans({
   offers: BillingOffer[] | null;
   choose?: (cadence: "MONTHLY" | "YEARLY") => void;
   busy?: boolean;
+  checkoutAllowed?: (cadence: "MONTHLY" | "YEARLY") => boolean;
 }) {
   const t = useTranslations("Billing");
   return (
@@ -48,8 +50,19 @@ export function PricePlans({
             </p>
             <p>{t(`period.${offer.cadence}`)}</p>
             <p className="field-help">{t(`tax.${offer.taxBehavior}`)}</p>
+            {choose && checkoutAllowed && !checkoutAllowed(offer.cadence) && (
+              <p role="status" className="field-help">
+                {locale === "de"
+                  ? "Neue Direktabschlüsse für diesen Tarif sind vorübergehend nicht verfügbar."
+                  : "New direct purchases of this plan are temporarily unavailable."}
+              </p>
+            )}
             {choose ? (
-              <button type="button" disabled={busy} onClick={() => choose(offer.cadence)}>
+              <button
+                type="button"
+                disabled={busy || (checkoutAllowed ? !checkoutAllowed(offer.cadence) : false)}
+                onClick={() => choose(offer.cadence)}
+              >
                 {t("choose", { cadence: t(`cadence.${offer.cadence}`) })}
               </button>
             ) : (

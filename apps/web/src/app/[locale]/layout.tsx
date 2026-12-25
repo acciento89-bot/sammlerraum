@@ -13,6 +13,7 @@ import { legalHref } from "../../seo/legal-routes";
 import "../globals.css";
 import "../collector-design.css";
 import "../collector-hub.css";
+import "../museum-archive.css";
 
 type Props = {
   children: ReactNode;
@@ -44,7 +45,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     <html lang={locale}>
-      <body>
+      <body data-sammlerraum-theme="museum">
         <NextIntlClientProvider messages={messages}>
           <a className="skip-link" href="#main-content">
             {t("home")}
@@ -57,6 +58,29 @@ export default async function LocaleLayout({ children, params }: Props) {
               <Link href={legalHref(locale, "privacy")}>{t("privacy")}</Link>
               {" · "}
               <Link href={legalHref(locale, "imprint")}>{t("imprint")}</Link>
+              {" · "}
+              <Link href={legalHref(locale, "terms")}>
+                {locale === "de" ? "Nutzungsbedingungen" : "Terms"}
+              </Link>
+              {" · "}
+              <Link href={legalHref(locale, "withdrawal")}>
+                {locale === "de" ? "Widerrufsbelehrung" : "Withdrawal information"}
+              </Link>
+              {" · "}
+              <Link href={legalHref(locale, "platform")}>
+                {locale === "de" ? "Kontaktstelle und Moderation" : "Contact point and moderation"}
+              </Link>
+              <span className="consumer-rights-links">
+                <Link href={"/" + locale + "/report-illegal-content"}>
+                  {locale === "de" ? "Rechtswidrige Inhalte melden" : "Report illegal content"}
+                </Link>
+                <Link href={`/${locale}/consumer-rights/cancel`}>
+                  {locale === "de" ? "Verträge hier kündigen" : "Cancel contracts here"}
+                </Link>
+                <Link href={`/${locale}/consumer-rights/withdraw`}>
+                  {locale === "de" ? "Vertrag widerrufen" : "Withdraw from contract"}
+                </Link>
+              </span>
             </nav>
           </footer>
           <AcquisitionMeasurement locale={locale} />

@@ -15,6 +15,9 @@ export function ModerationCenter({ locale }: { locale: string }) {
     [selected, setSelected] = useState<Report | null>(null),
     [review, setReview] = useState<Review | null>(null),
     [reason, setReason] = useState(""),
+    [basis, setBasis] = useState<"TERMS" | "LAW">("TERMS"),
+    [basisDetail, setBasisDetail] = useState(""),
+    [facts, setFacts] = useState(""),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
     [status, setStatus] = useState("");
@@ -47,6 +50,8 @@ export function ModerationCenter({ locale }: { locale: string }) {
   async function select(report: Report) {
     setSelected(report);
     setReason("");
+    setBasisDetail("");
+    setFacts("");
     setReview(null);
     setBusy(true);
     setError("");
@@ -63,6 +68,17 @@ export function ModerationCenter({ locale }: { locale: string }) {
   }
   async function decide(action: "HIDE" | "RESTORE" | "RESOLVED" | "DISMISSED") {
     if (!selected || !reason.trim()) return;
+    if (
+      (action === "HIDE" || action === "RESTORE") &&
+      (basisDetail.trim().length < 12 || facts.trim().length < 12)
+    ) {
+      setError(
+        locale === "de"
+          ? "Individuelle Begründung erforderlich"
+          : "Individualized reasons required",
+      );
+      return;
+    }
     setBusy(true);
     setError("");
     try {
@@ -70,7 +86,7 @@ export function ModerationCenter({ locale }: { locale: string }) {
         if (!selected.commentId) return;
         await communityRequest(`/api/v1/moderation/comments/${selected.commentId}`, {
           method: "POST",
-          body: { action, reason },
+          body: { action, reason, statement: { basis, basisDetail, facts } },
         });
         setReview(
           await communityRequest<Review>(`/api/v1/moderation/comments/${selected.commentId}`),
@@ -100,6 +116,11 @@ export function ModerationCenter({ locale }: { locale: string }) {
         title={t("moderationTitle")}
         intro={t("moderationIntro")}
       />
+      <p>
+        {locale === "de"
+          ? "Bei tatsächlichen Inhaltsbeschränkungen muss eine individualisierte Begründung und die Abhilfemöglichkeit zeitnah an die betroffene Person mitgeteilt werden. Die Begründung wird bei einer tatsächlichen Plattformentscheidung gespeichert und für die betroffene Person bereitgestellt."
+          : "When content is actually restricted, individualized reasons and available remedies must be promptly communicated to the affected person. When an actual platform decision changes visibility, the statement is stored and made available to the affected person."}
+      </p>
       {error && (
         <p role="alert" className="form-error">
           {error}
@@ -199,6 +220,45 @@ export function ModerationCenter({ locale }: { locale: string }) {
                     disabled={busy}
                   />
                 </label>
+                {selected.commentId && review && (
+                  <fieldset>
+                    <legend>
+                      {locale === "de"
+                        ? "Individuelle Begründung an betroffene Person"
+                        : "Individualized statement to affected person"}
+                    </legend>
+                    <label>
+                      {locale === "de" ? "Rechtsgrundlage" : "Basis"}
+                      <select
+                        value={basis}
+                        onChange={(e) => setBasis(e.target.value as "TERMS" | "LAW")}
+                      >
+                        <option value="TERMS">Terms / Nutzungsregeln</option>
+                        <option value="LAW">Law / Gesetz</option>
+                      </select>
+                    </label>
+                    <label>
+                      {locale === "de" ? "Konkrete Regel oder Vorschrift" : "Exact rule or law"}
+                      <textarea
+                        minLength={12}
+                        maxLength={1000}
+                        value={basisDetail}
+                        onChange={(e) => setBasisDetail(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      {locale === "de"
+                        ? "Individuelle Tatsachen, keine vertraulichen Melderdaten"
+                        : "Individual facts, no confidential reporter data"}
+                      <textarea
+                        minLength={12}
+                        maxLength={1500}
+                        value={facts}
+                        onChange={(e) => setFacts(e.target.value)}
+                      />
+                    </label>
+                  </fieldset>
+                )}
                 {selected.commentId && review && (
                   <div className="community-decision-actions">
                     <button

@@ -1,4 +1,5 @@
 import { createHash } from "node:crypto";
+import { appendFileSync, writeFileSync } from "node:fs";
 // Loaded only by the owned browser-test runner, never by application/deploy code.
 const database = new URL(process.env.DATABASE_URL ?? "http://invalid");
 if (
@@ -9,6 +10,9 @@ if (
   !database.pathname.endsWith("_test")
 )
   throw Error("Refusing unguarded offline billing fixture");
+// Closed-checkout E2E proof: record only operation names in the local synthetic fixture.
+const checkoutAudit = "/tmp/sammlerraum-billing-e2e-checkout-attempts.log";
+writeFileSync(checkoutAudit, "", { mode: 0o600 });
 const original = globalThis.fetch.bind(globalThis);
 globalThis.fetch = async (input, init) => {
   const url = new URL(input instanceof Request ? input.url : String(input));
@@ -16,6 +20,9 @@ globalThis.fetch = async (input, init) => {
   // Every Stripe-host request is intercepted or rejected; none can reach Stripe.
   const request = new Request(input, init),
     path = url.pathname;
+  if (request.method === "POST" && ["/v1/customers", "/v1/checkout/sessions"].includes(path)) {
+    appendFileSync(checkoutAudit, `${path}\n`);
+  }
   const response = (value) =>
     Response.json(value, { headers: { "request-id": "req_offline_fixture" } });
   if (

@@ -60,6 +60,9 @@ for (const locale of ["de", "en"] as const)
             moderationTitle: "Mit Sorgfalt moderieren.",
             review: "Beitrag prüfen",
             hide: "Plattformweit ausblenden",
+            restore: "Plattform-Sperre aufheben",
+            basisDetail: "Konkrete Regel oder Vorschrift",
+            facts: "Individuelle Tatsachen, keine vertraulichen Melderdaten",
             resolve: "Prüfung abschließen",
             itemPolicy: "Für dieses Objekt",
           }
@@ -97,6 +100,9 @@ for (const locale of ["de", "en"] as const)
             moderationTitle: "Moderate with care.",
             review: "Review comment",
             hide: "Hide across the platform",
+            restore: "Lift platform restriction",
+            basisDetail: "Exact rule or law",
+            facts: "Individual facts, no confidential reporter data",
             resolve: "Complete review",
             itemPolicy: "For this item",
           };
@@ -396,7 +402,15 @@ for (const locale of ["de", "en"] as const)
         .getByTestId("moderation-review")
         .getByLabel(labels.reason, { exact: true })
         .fill("Own reasoned decision");
+      const reviewed = page.getByTestId("moderation-review");
+      await reviewed
+        .getByLabel(labels.basisDetail, { exact: true })
+        .fill("Synthetic published community rule against spam");
+      await reviewed
+        .getByLabel(labels.facts, { exact: true })
+        .fill("Synthetic review of the reported collector note");
       await page.getByRole("button", { name: labels.hide, exact: true }).click();
+      await expect(page.getByRole("button", { name: labels.restore, exact: true })).toBeVisible();
       await page.getByRole("button", { name: labels.resolve, exact: true }).click();
       await expect(report).not.toBeVisible();
       await page.screenshot({

@@ -4,9 +4,9 @@ import { Client } from "pg";
 /** Isolated native money fixture only; never production or a caller-selected schema. */
 export async function createLegacyMoneyTestSchema(
   beforeMoneyMigration?: (client: Client) => Promise<void>,
+  base = process.env.DATABASE_URL,
 ) {
   if (process.env.NODE_ENV === "production") throw Error("Test schema forbidden in production");
-  const base = process.env.DATABASE_URL;
   if (!base || !decodeURIComponent(new URL(base).pathname.slice(1)).endsWith("_test"))
     throw Error("Test database required");
   const schema = `legacy_money_store_${randomUUID().replaceAll("-", "_")}`;

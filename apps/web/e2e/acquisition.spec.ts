@@ -131,12 +131,12 @@ test("ordinary pages do not prompt for campaign measurement; preferences remain 
 
 test("public welcome artwork decodes with a smaller mobile transfer", async ({ page }) => {
   await page.goto("/de");
-  const hero = page.locator(".hub-welcome > img");
+  const hero = page.locator(".hub-archive-mosaic > img").first();
   await expect
     .poll(() => hero.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0))
     .toBe(true);
   const src = await hero.evaluate((img: HTMLImageElement) => img.currentSrc);
-  const original = await page.request.get("/art/community-hero.webp");
+  const original = await page.request.get("/art/categories/coins.webp");
   expect(original.status()).toBe(200);
   const delivered = await page.request.get(src, { headers: { accept: "image/webp" } });
   expect(delivered.status()).toBe(200);

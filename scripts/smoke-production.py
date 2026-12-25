@@ -74,7 +74,7 @@ def page_marker(locale, suffix):
     messages = json.loads((Path(__file__).resolve().parents[1] / 'apps/web/messages' / (locale + '.json')).read_text())
     if suffix == '/login': return messages['Auth']['loginTitle']
     if suffix == '/pricing': return messages['Billing']['pricingTitle']
-    return messages['Home']['title']
+    return messages['CollectorHub']['title']
 
 
 def main():

@@ -4,7 +4,8 @@
   "type": "module",
   "exports": {
     "./types": "./src/types.ts",
-    "./stripe-provider": "./src/stripe-provider.ts"
+    "./stripe-provider": "./src/stripe-provider.ts",
+    "./consumer-contract-proof": "./src/consumer-contract-proof.ts"
   },
   "scripts": {
     "build": "pnpm typecheck",

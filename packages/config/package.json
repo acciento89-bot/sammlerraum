@@ -5,7 +5,8 @@
   "exports": {
     "./client": "./src/client.ts",
     "./server": "./src/server.ts",
-    "./billing": "./src/billing.ts"
+    "./billing": "./src/billing.ts",
+    "./consumer-rights": "./src/consumer-rights.ts"
   },
   "scripts": {
     "build": "pnpm typecheck",

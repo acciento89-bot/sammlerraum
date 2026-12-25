@@ -10,7 +10,8 @@
     "./test-database": "./src/test-database.ts",
     "./catalog-types": "./src/catalog-types.ts",
     "./search-sql": "./src/search-sql.ts",
-    "./test-legacy-money-schema": "./src/testing/legacy-money-schema.ts"
+    "./test-legacy-money-schema": "./src/testing/legacy-money-schema.ts",
+    "./test-consumer-rights-fixture": "./src/testing/consumer-rights-fixture.ts"
   },
   "scripts": {
     "build": "pnpm typecheck",

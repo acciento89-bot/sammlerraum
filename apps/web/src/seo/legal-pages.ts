@@ -1,3 +1,4 @@
+import { consumerPublicBusinessPhone } from "@sammlerraum/config/consumer-rights";
 import { isPublicLocale } from "./public-pages";
 export { legalHref, legalLocaleHref, type LegalDocumentKind } from "./legal-routes";
 
@@ -66,12 +67,211 @@ export function legalDocument(
   kind: string,
   flags: OptionalIntegrations = { ai: false, billing: false, market: false },
 ): LegalDocument | null {
-  if (!isPublicLocale(locale) || (kind !== "privacy" && kind !== "imprint")) return null;
+  if (
+    !isPublicLocale(locale) ||
+    !["privacy", "imprint", "terms", "withdrawal", "platform"].includes(kind)
+  )
+    return null;
   const de = locale === "de";
+  const phone = {
+    label: (de ? "Telefon: " : "Phone: ") + consumerPublicBusinessPhone.display,
+    href: consumerPublicBusinessPhone.href,
+  };
+  if (kind === "platform")
+    return {
+      title: de ? "Kontaktstelle und Inhaltsmoderation" : "Contact point and content moderation",
+      updated: "2026-12-25",
+      sections: [
+        controller(de),
+        {
+          id: "contact-point",
+          title: de ? "Behörden- und Nutzerkontaktstelle" : "Authority and user contact point",
+          paragraphs: de
+            ? [
+                "Elektronische Kontaktstelle für Nutzer, Behörden der Mitgliedstaaten, Europäische Kommission und Europäisches Gremium für digitale Dienste: contact@kamilunavo.com. Kommunikation ist auf Deutsch und Englisch möglich. Anfragen werden von Menschen bearbeitet; die Kontaktaufnahme ist nicht ausschließlich automatisiert.",
+              ]
+            : [
+                "Electronic contact point for recipients, Member State authorities, the European Commission and the European Board for Digital Services: contact@kamilunavo.com. Communication is possible in German and English. Requests are handled by people; contact is not exclusively automated.",
+              ],
+          links: [email],
+        },
+        {
+          id: "rules",
+          title: de ? "Regeln und Prüfung" : "Rules and review",
+          paragraphs: de
+            ? [
+                "Öffentlich geteilte Sammlungsinhalte, Profile und Kommentare dürfen keine rechtswidrigen Inhalte, Belästigung oder Spam enthalten. Meldungen werden geprüft; berechtigte Beschränkungen werden einzeln begründet. Beschränkungen müssen angemessen und verhältnismäßig sein; berechtigte Interessen und Grundrechte aller Beteiligten sind zu berücksichtigen. Entscheidungen werden nicht allein aufgrund einer Meldung automatisch getroffen.",
+              ]
+            : [
+                "Publicly shared collection content, profiles and comments must not contain illegal content, harassment or spam. Notices are reviewed; justified restrictions receive individualized reasons. Restrictions must be appropriate and proportionate, taking account of the legitimate interests and fundamental rights of all parties. A report alone does not trigger an automatic decision.",
+              ],
+        },
+        {
+          id: "notice",
+          title: de ? "Melden und Überprüfung beantragen" : "Report and request review",
+          paragraphs: de
+            ? [
+                "Meldungen sind ohne Konto über das öffentliche Formular möglich. Wir bestätigen den Eingang und teilen, sofern eine Kontaktadresse vorliegt, die Entscheidung mit. Betroffene können über die Kontaktstelle eine manuelle Überprüfung beantragen. Weitere gesetzliche und gerichtliche Rechtsbehelfe sowie eine Beschwerde nach Art. 53 DSA bei der zuständigen Koordinierungsstelle bleiben unberührt.",
+              ]
+            : [
+                "Anyone may report without an account using the public form. We acknowledge receipt and communicate the decision where contact information is available. Affected users may request manual review via the contact point. Other statutory and judicial remedies and an Article 53 DSA complaint to the competent Digital Services Coordinator remain available.",
+              ],
+          links: [
+            {
+              label: de ? "Rechtswidrige Inhalte melden" : "Report illegal content",
+              href: "/" + locale + "/report-illegal-content",
+            },
+            email,
+          ],
+        },
+        {
+          id: "data",
+          title: de ? "Daten von Meldungen" : "Notice data",
+          paragraphs: de
+            ? [
+                "Wir verarbeiten Meldungsdaten, Fundstelle, Begründung, Kontakt, Eingangszeit und Entscheidung für Prüfung, gesetzliche Pflichten und Rechtsbehelfe. Rechtsgrundlage: Art. 6 Abs. 1 lit. c DSGVO, soweit gesetzlich erforderlich, sonst lit. f bei berechtigtem Interesse an sicheren Diensten und Rechtsverteidigung. Kein Versand vertraulicher Angaben an unbeteiligte Personen. Speicherung nur für erforderliche Dauer.",
+              ]
+            : [
+                "We process notice details, location, reasons, contact, receipt time and decision for review, statutory duties and legal remedies. Legal basis: Article 6(1)(c) GDPR where legally required, otherwise (f) for legitimate interests in safe services and legal defence. No disclosure of confidential details to uninvolved persons. Retention only as needed.",
+              ],
+        },
+      ],
+    };
+  if (kind === "terms" || kind === "withdrawal") {
+    const rightsLinks = [
+      {
+        label: de ? "Verträge hier kündigen" : "Cancel contracts here",
+        href: `/${locale}/consumer-rights/cancel`,
+      },
+      {
+        label: de ? "Vertrag widerrufen" : "Withdraw from contract",
+        href: `/${locale}/consumer-rights/withdraw`,
+      },
+      { label: de ? "Preise und Funktionen" : "Prices and features", href: `/${locale}/pricing` },
+      email,
+    ];
+    const provider = controller(de);
+    provider.links = [...(provider.links ?? []), phone];
+    if (kind === "withdrawal")
+      return {
+        title: de ? "Widerrufsbelehrung" : "Withdrawal information",
+        updated: "2026-12-25",
+        sections: [
+          provider,
+          {
+            id: "withdraw-right",
+            title: de ? "Widerrufsrecht" : "Right of withdrawal",
+            paragraphs: de
+              ? [
+                  "Verbraucher haben bei einem online abgeschlossenen Fernabsatzvertrag grundsätzlich das Recht, binnen vierzehn Tagen ohne Angabe von Gründen zu widerrufen. Die Frist beträgt bei Dienstleistungen grundsätzlich vierzehn Tage ab Vertragsschluss.",
+                  "Um dein Widerrufsrecht auszuüben, musst du uns (Piotr Kaminski – Kamilunavo, Otto-Braun-Straße 14, 40595 Düsseldorf, Deutschland, contact@kamilunavo.com) durch eine eindeutige Erklärung (z. B. Brief oder E-Mail) informieren. Du kannst auch die elektronische Widerrufsfunktion nutzen. Die rechtzeitige Absendung genügt zur Fristwahrung.",
+                ]
+              : [
+                  "Consumers generally have fourteen days to withdraw from an online distance contract without giving a reason. For services, the period generally begins when the contract is concluded.",
+                  "To exercise your right, inform us (Piotr Kaminski – Kamilunavo, Otto-Braun-Straße 14, 40595 Düsseldorf, Germany, contact@kamilunavo.com) by a clear declaration, for example by post or email. You may also use the electronic withdrawal function. Sending your declaration in time preserves the deadline.",
+                ],
+            links: rightsLinks,
+          },
+          {
+            id: "consequences",
+            title: de ? "Folgen des Widerrufs" : "Effects of withdrawal",
+            paragraphs: de
+              ? [
+                  "Bei wirksamem Widerruf erstatten wir die erhaltenen Zahlungen grundsätzlich unverzüglich und spätestens binnen vierzehn Tagen ab Eingang der Erklärung. Wir verwenden grundsätzlich dasselbe Zahlungsmittel, sofern nichts anderes ausdrücklich vereinbart wurde, und berechnen dafür keine Entgelte. Wurde ein vorzeitiger Leistungsbeginn ausdrücklich verlangt, kann bei Vorliegen der gesetzlichen Voraussetzungen ein angemessener Betrag für die bis zum Widerruf erbrachte Leistung anfallen. Zwingende gesetzliche Rechte bleiben unberührt.",
+                ]
+              : [
+                  "For a valid withdrawal, we generally refund payments without undue delay and no later than fourteen days after receipt of the declaration, using the same payment method unless expressly agreed otherwise, without fees. Where early performance was expressly requested, a proportionate amount may be owed for services already supplied if all statutory conditions are met. Mandatory statutory rights remain unaffected.",
+                ],
+          },
+          {
+            id: "model-form",
+            title: de
+              ? "Muster-Widerrufsformular (freiwillig)"
+              : "Model withdrawal form (optional)",
+            paragraphs: de
+              ? [
+                  "An: Piotr Kaminski – Kamilunavo, Otto-Braun-Straße 14, 40595 Düsseldorf, Deutschland, contact@kamilunavo.com.",
+                  "Hiermit widerrufe ich den von mir abgeschlossenen Vertrag über folgende Dienstleistung: [Bezeichnung]; bestellt am: [Datum]; Name und Anschrift; Datum; Unterschrift (nur bei Mitteilung auf Papier).",
+                ]
+              : [
+                  "To: Piotr Kaminski – Kamilunavo, Otto-Braun-Straße 14, 40595 Düsseldorf, Germany, contact@kamilunavo.com.",
+                  "I hereby withdraw from my contract for the following service: [description]; ordered on: [date]; name and address; date; signature (paper notices only).",
+                ],
+            links: rightsLinks,
+          },
+        ],
+      };
+    return {
+      title: de
+        ? "Nutzungsbedingungen und Vertragsinformationen"
+        : "Terms and contract information",
+      updated: "2026-12-25",
+      sections: [
+        provider,
+        {
+          id: "service",
+          title: de ? "Dienst und Zugang" : "Service and access",
+          paragraphs: de
+            ? [
+                "Sammlerraum ist eine browserbasierte digitale Dienstleistung zum Verwalten, Dokumentieren und Teilen von Sammlungen. Die aktuellen Free- und Premium-Leistungen sowie Limits stehen auf der Preisseite. Für kontogebundene Funktionen sind ein Konto, Internetzugang und ein unterstützter aktueller Browser erforderlich. Premium-Zugriff wird nach bestätigter Zahlung freigeschaltet.",
+              ]
+            : [
+                "Sammlerraum is a browser-based digital service for managing, documenting and sharing collections. Current Free and Premium features and limits are on the pricing page. Account functions require an account, internet access and a supported current browser. Premium access is activated following confirmed payment.",
+              ],
+          links: [rightsLinks[2]!],
+        },
+        {
+          id: "pricing",
+          title: de
+            ? "Preis, Vertragsabschluss und Zahlungen"
+            : "Price, contract conclusion and payment",
+          paragraphs: de
+            ? [
+                "Beim direkten Webkauf wird die Abrechnung über Stripe abgewickelt. Die Preisseite zeigt die verfügbaren Tarife und ihre Abrechnungszeiträume; vor der zahlungspflichtigen Bestellung müssen Gesamtpreis einschließlich Steuern, Zahlungsart und Vertragsbedingungen im Checkout angezeigt werden. Die Auswahl eines Tarifs allein löst keine Zahlung aus. Kein Versand, keine zusätzlichen Lieferkosten.",
+              ]
+            : [
+                "Direct web purchases use Stripe billing. Available plans and billing periods are displayed on the pricing page; the checkout must show the total including taxes, payment method and terms before a binding paid order. Selecting a plan alone does not charge you. No shipping or additional delivery cost.",
+              ],
+        },
+        {
+          id: "duration",
+          title: de ? "Laufzeit, Verlängerung und Beendigung" : "Term, renewal and termination",
+          paragraphs: de
+            ? [
+                "Bei neu angebotenen monatlichen Direktabonnements ist der Vertrag auf laufende Nutzung mit monatlicher Abrechnung und Kündigung spätestens zum Ende des laufenden Abrechnungszeitraums ausgelegt. Eine Jahrespreisoption allein ist kein neuer Jahresvertrag; der direkte Neukauf eines jährlich automatisch verlängernden Tarifs bleibt bis zur Prüfung der Vertrags- und Abrechnungsbedingungen gesperrt. Für bereits abgeschlossene Verträge bleiben der konkrete Vertrag und die zwingenden gesetzlichen Rechte maßgeblich; insbesondere bei einer stillschweigenden Verlängerung sind die gesetzlichen Kündigungsrechte zu beachten.",
+                "Du kannst die Kündigungsfunktion ohne Anmeldung nutzen. Die Erklärung wird sofort gespeichert und elektronisch bestätigt. Bei fehlendem Enddatum gilt grundsätzlich der frühestmögliche Zeitpunkt. Wir prüfen die Vertragszuordnung; die Erklärung selbst geht mit Übermittlung zu.",
+              ]
+            : [
+                "New monthly direct subscriptions are intended for ongoing use with monthly billing and cancellation no later than the end of the current billing period. Displaying an annual price does not create a contract; new direct purchases of annually renewing plans remain disabled until contract and billing terms are reviewed. Existing agreements and mandatory statutory rights remain applicable, including statutory cancellation rights following automatic renewal.",
+                "Use the cancellation function without signing in. The declaration is recorded immediately and acknowledged electronically. If no end date is provided, the earliest possible date generally applies. We check the matching agreement; the declaration is received upon submission.",
+              ],
+          links: rightsLinks,
+        },
+        {
+          id: "consumer",
+          title: de ? "Verbraucherrechte und Beschwerden" : "Consumer rights and complaints",
+          paragraphs: de
+            ? [
+                "Gesetzliche Mängelrechte für digitale Inhalte und Dienstleistungen einschließlich gesetzlich erforderlicher Aktualisierungen bleiben unberührt. Für Fragen zu Funktion, Zahlungen, Kündigung oder Widerruf ist der oben genannte Geschäftskontakt erreichbar. Zusätzliche Garantien werden hier nicht zugesagt.",
+              ]
+            : [
+                "Statutory remedies for defects in digital content and services, including legally required updates, remain unaffected. The business contact above handles service questions, payment concerns, cancellation and withdrawal. No additional guarantee is promised here.",
+              ],
+          links: [
+            {
+              label: de ? "Widerrufsbelehrung" : "Withdrawal information",
+              href: `/legal/${locale}/withdrawal`,
+            },
+            email,
+          ],
+        },
+      ],
+    };
+  }
   if (kind === "imprint") {
     return {
       title: de ? "Impressum" : "Legal notice",
-      updated: "2026-11-11",
+      updated: "2026-12-25",
       sections: [
         controller(de),
         {
@@ -81,7 +281,6 @@ export function legalDocument(
             de
               ? "Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)."
               : "Provider information under section 5 of the German Digital Services Act (DDG).",
-            de ? "Telefon: +49 151 14082801" : "Phone: +49 151 14082801",
             de
               ? "Wirtschafts-Identifikationsnummer: DE464473083-00001"
               : "German economic identification number: DE464473083-00001",
@@ -89,15 +288,16 @@ export function legalDocument(
               ? "Wir sind weder bereit noch verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
               : "We are neither willing nor obliged to participate in dispute-resolution proceedings before a consumer arbitration board.",
           ],
+          links: [phone],
         },
       ],
     };
   }
   return {
     title: de ? "Datenschutzerklärung" : "Privacy notice",
-    updated: "2026-11-11",
+    updated: "2026-12-25",
     sections: [
-      controller(de),
+      { ...controller(de), links: [email, phone] },
       {
         id: "account",
         title: de ? "Konto, Anmeldung und Sicherheit" : "Account, sign-in and security",
@@ -156,6 +356,37 @@ export function legalDocument(
           { label: "Resend DPA", href: "https://resend.com/legal/dpa" },
         ],
       },
+      {
+        id: "phone-ai",
+        title: de
+          ? "Telefonischer Kontakt und KI-Telefonassistenz"
+          : "Telephone contact and AI call assistance",
+        paragraphs: de
+          ? [
+              "Eingehende Anrufe an unser Geschäftstelefon können durch die KI-Telefonassistenz sipgate sona bearbeitet werden. Zu Beginn des Gesprächs weisen wir auf die KI hin. Sie dient der Entgegennahme, Einordnung und Weiterleitung deiner Anfrage zur anschließenden Bearbeitung. Alternativ erreichst du uns zur menschlichen Bearbeitung per E-Mail unter contact@kamilunavo.com.",
+              "Dabei können Rufnummer, Zeitpunkt und Dauer des Anrufs, technische Verbindungsdaten sowie die von dir genannten Kontakt- und Anliegendaten verarbeitet werden. Gesprochene Inhalte können in Text (Transkripte) umgewandelt und zur Erstellung einer Gesprächszusammenfassung sowie einer passenden Rückmeldung verarbeitet werden. Die Zusammenfassung wird für die Bearbeitung im sipgate-Konto bereitgestellt. Bitte übermittle keine Passwörter, Zahlungsdaten oder unnötigen sensiblen Angaben.",
+              "Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO bei vertraglichen oder vorvertraglichen Anfragen; für sonstige Anliegen Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an erreichbarer und effizienter Anfragebearbeitung). Die KI trifft keine ausschließlich automatisierten Entscheidungen mit rechtlicher oder ähnlich erheblicher Wirkung. Es besteht eine alternative Kontaktmöglichkeit per E-Mail.",
+              "Für den KI-Telefondienst ist sipgate GmbH, Gladbacher Str. 74, 40219 Düsseldorf, Auftragsverarbeiter. Nach Angaben von sipgate werden Anrufdaten in der EU bzw. im EWR verarbeitet; die eingesetzten Unterauftragnehmer und deren Aufgaben sind in der veröffentlichten Liste aufgeführt. sipgate verwendet die Gesprächsinhalte nach eigenen Angaben nicht zum Training von KI-Modellen. Weitere Informationen findest du unter den nachstehenden Links.",
+              "Gesprächsdaten und Gesprächszusammenfassungen dienen der Bearbeitung des Anliegens. Die Speicherdauer richtet sich nach diesem Zweck und gegebenenfalls gesetzlichen Aufbewahrungspflichten bzw. erforderlicher Rechtsverfolgung. Zur Auskunft oder Löschung und für weitere Informationen zur konkreten Verarbeitung wende dich an contact@kamilunavo.com.",
+            ]
+          : [
+              "Incoming calls to our business telephone may be handled by the sipgate sona AI telephone assistant. We identify the AI at the start of the call. It receives, classifies and forwards your enquiry for follow-up. Alternatively, you can email contact@kamilunavo.com for human handling.",
+              "The service may process caller number, call time and duration, technical connection data and the contact and enquiry details you provide. Speech may be converted into text (transcripts) and processed to generate a call summary and an appropriate response. The summary is made available in the sipgate account for follow-up. Please do not disclose passwords, payment information or unnecessary sensitive details.",
+              "The legal basis is Article 6(1)(b) GDPR for contractual or pre-contractual enquiries and Article 6(1)(f) GDPR for other enquiries (our legitimate interest in reachable and efficient enquiry handling). The AI does not make solely automated decisions producing legal or similarly significant effects. Email remains an alternative contact method.",
+              "For the AI telephone service, sipgate GmbH, Gladbacher Str. 74, 40219 Düsseldorf, is a processor. According to sipgate, call data is processed in the EU or EEA; its published list identifies the relevant subprocessors and their tasks. Sipgate states that customer conversations are not used to train AI models. Further information is available from the links below.",
+              "Call data and call summaries are used for enquiry handling. Retention depends on that purpose and, where applicable, statutory retention duties or the need to pursue legal claims. For access, erasure or further information about the particular processing, contact contact@kamilunavo.com.",
+            ],
+        links: [
+          {
+            label: de ? "sipgate sona Datenschutz" : "sipgate sona data protection",
+            href: "https://sona.sipgate.de/dsgvo-ki-telefonie/",
+          },
+          {
+            label: de ? "sipgate Unterauftragnehmer" : "sipgate subprocessors",
+            href: "https://sona.sipgate.de/unterauftragnehmer/",
+          },
+        ],
+      },
       optionalSection(de, flags),
       {
         id: "advertising",
@@ -191,6 +422,17 @@ export function legalDocument(
           : [
               "Accounts and collection content are retained to provide the management you use. Moving an entry to trash/soft-deleting it does not permanently erase all related data. Necessary security, dispute and statutory records may be retained longer according to their purpose and applicable duties. Backups are separate and access-controlled; confirmed erasure requests must be respected when restoring them.",
               "You can request access, export or erasure, including account closure, at contact@kamilunavo.com. We check account ownership and affected data and handle requests under the applicable legal requirements.",
+            ],
+      },
+      {
+        id: "consumer-declarations",
+        title: de ? "Kündigungen und Widerrufe" : "Cancellations and withdrawals",
+        paragraphs: de
+          ? [
+              "Bei Nutzung der öffentlichen Kündigungs- oder Widerrufsfunktion verarbeiten wir Name, Vertragsbezeichnung, E-Mail, gegebenenfalls Kündigungsart, Grund, gewünschten Zeitpunkt und Eingangszeit zur Dokumentation und Bearbeitung deiner Erklärung. Wir speichern den Eingangsbeleg und übermitteln ihn an die angegebene Adresse. Eine interne Bearbeitungsnachricht enthält nur die Fallreferenz; vor Änderungen des Vertrags prüfen wir die Zuordnung. Rechtsgrundlagen sind Art. 6 Abs. 1 lit. b und c DSGVO; Nachweise werden nur solange aufbewahrt, wie sie für Bearbeitung, gesetzliche Pflichten oder Rechtsansprüche erforderlich sind.",
+            ]
+          : [
+              "When you use public cancellation or withdrawal, we process your name, agreement reference, email and, where applicable, cancellation type, reason, requested date and receipt timestamp to record and process your declaration. We store and email your acknowledgement. An internal handling alert contains only the case reference; contract changes require verification. The legal bases are Article 6(1)(b) and (c) GDPR; records are retained only as long as needed for processing, legal obligations or legal claims.",
             ],
       },
       {

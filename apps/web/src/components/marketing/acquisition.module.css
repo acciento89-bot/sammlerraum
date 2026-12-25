@@ -5,7 +5,7 @@
   border: 1px solid #b6ac99;
   border-radius: 999px;
   background: #fffaf0;
-  color: #17263c;
+  color: var(--ink);
   font: inherit;
   cursor: pointer;
 }
@@ -19,9 +19,9 @@
   margin: auto;
   padding: 1.2rem 1.5rem;
   border: 1px solid #c4b58e;
-  border-radius: 20px;
+  border-radius: 6px;
   background: #fffcf5;
-  color: #17263c;
+  color: var(--ink);
   box-shadow: 0 12px 60px #0915264d;
   display: flex;
   align-items: center;
@@ -36,7 +36,7 @@
   margin: 0.6rem 0;
 }
 .consent a {
-  color: #243d64;
+  color: var(--museum-teal);
   text-decoration: underline;
 }
 .choices {
@@ -47,9 +47,9 @@
 }
 .choices button {
   padding: 0.85rem 1rem;
-  background: #17263c;
+  background: var(--museum-brass);
   color: white;
-  border: 1px solid #17263c;
+  border: 1px solid var(--museum-brass);
   border-radius: 12px;
   font: inherit;
   font-weight: 650;
