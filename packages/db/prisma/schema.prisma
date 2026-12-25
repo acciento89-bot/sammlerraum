@@ -2039,11 +2039,13 @@ model ConsumerRightsRequest {
   status String @default("PENDING") @db.VarChar(16)
   reviewedAt DateTime? @db.Timestamptz(3)
   operatorNote String? @db.VarChar(1000)
+  affectedUserId String?
   deliveries ConsumerRightsMail[]
   reviews ConsumerRightsReview[]
 
   @@index([status, receivedAt])
   @@index([email, receivedAt])
+  @@index([affectedUserId, receivedAt])
 }
 
 model ConsumerRightsMail {

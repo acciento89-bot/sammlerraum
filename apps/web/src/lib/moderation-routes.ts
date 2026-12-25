@@ -107,8 +107,14 @@ export function createModerationHandlers(deps: ReturnType<typeof createModeratio
         const value = ModerationContentActionSchema.parse(await readPrivateJson(request)),
           target = ModerationIdSchema.parse(id);
         return value.action === "HIDE"
-          ? deps.service.hideContent(who, target, { reason: value.reason })
-          : deps.service.restoreContent(who, target, { reason: value.reason });
+          ? deps.service.hideContent(who, target, {
+              reason: value.reason,
+              statement: value.statement,
+            })
+          : deps.service.restoreContent(who, target, {
+              reason: value.reason,
+              statement: value.statement,
+            });
       }),
     ),
   };

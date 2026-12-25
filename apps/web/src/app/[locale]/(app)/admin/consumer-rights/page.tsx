@@ -162,6 +162,13 @@ export default async function ConsumerOperations({
             {row.kind} · {row.status}
           </h2>
           <pre>{row.receipt}</pre>
+          {row.kind === "DSA_MOD" && !row.email && (
+            <p role="status">
+              {de
+                ? "Keine unabhängig verifizierte E-Mail vorhanden: Begründung im Konto bereitgestellt. Operativ zeitnah alternativen Kontakt prüfen."
+                : "No independently verified email: statement is available in account. Operator should promptly check alternate contact."}
+            </p>
+          )}
           {row.kind === "DSA" && (
             <p>
               {de
@@ -282,7 +289,7 @@ export default async function ConsumerOperations({
               </button>
             </form>
           )}
-          {row.kind !== "DSA" && row.status !== "RESOLVED" && (
+          {row.kind !== "DSA" && row.kind !== "DSA_MOD" && row.status !== "RESOLVED" && (
             <form className="consumer-rights-form" action={review}>
               <input type="hidden" name="id" value={row.id} />
               <input

@@ -11,6 +11,8 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION === "1")(
   "actual application moderation authority and private review",
   () => {
     beforeAll(async () => {
+      if (process.env.SAMMLERRAUM_CONSUMER_TEST_DATABASE_URL)
+        process.env.DATABASE_URL = process.env.SAMMLERRAUM_CONSUMER_TEST_DATABASE_URL;
       isolated = await createLegacyMoneyTestSchema();
       db = createTestDatabaseClient({ databaseUrl: isolated.databaseUrl, schema: isolated.schema });
     });
@@ -71,9 +73,19 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION === "1")(
       const f = await fixture();
       await f.service.hideContent(f.moderator, f.comment.id, {
         reason: "Confidential moderation reason",
+        statement: {
+          basis: "TERMS",
+          basisDetail: "Fixture documented community rules",
+          facts: "Fixture evaluated content and specific factual basis",
+        },
       });
       await f.service.hideContent(f.moderator, f.comment.id, {
         reason: "Confidential moderation reason",
+        statement: {
+          basis: "TERMS",
+          basisDetail: "Fixture documented community rules",
+          facts: "Fixture evaluated content and specific factual basis",
+        },
       });
       expect(
         await db.notification.count({
@@ -91,6 +103,60 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION === "1")(
         /Confidential|Private resolution|Own reported comment/,
       );
     });
+    it("stores an individualized private statement and queues verified recipient delivery atomically once", async () => {
+      const f = await fixture();
+      const input = {
+        reason: "Private internal reason",
+        statement: {
+          basis: "TERMS",
+          basisDetail: "Published rule against harassment",
+          facts: "Specific facts explaining the reviewed abusive comment",
+        },
+      };
+      await f.service.hideContent(f.moderator, f.comment.id, input);
+      await f.service.hideContent(f.moderator, f.comment.id, input);
+      const rows = await db.consumerRightsRequest.findMany({
+        where: { kind: "DSA_MOD" },
+        include: { deliveries: true },
+      });
+      const own = rows.filter((r) => r.receipt.includes(f.comment.id));
+      expect(own).toHaveLength(1);
+      expect(own[0]!.receipt).toContain(input.statement.basisDetail);
+      expect(own[0]!.receipt).not.toContain(input.reason);
+      expect(own[0]!.receipt).not.toContain("Private original reporter reason");
+      expect(own[0]!.deliveries.filter((d) => d.kind === "STATEMENT")).toHaveLength(1);
+      expect(own[0]!.deliveries.find((d) => d.kind === "STATEMENT")!.targetEmail).toBe(
+        f.author.userId + "@example.invalid",
+      );
+    });
+    it("keeps notice in the affected account and operator queue when no verified email is available", async () => {
+      const f = await fixture();
+      await db.user.update({ where: { id: f.author.userId }, data: { emailVerified: false } });
+      const input = {
+        reason: "Private internal reason",
+        statement: {
+          basis: "TERMS",
+          basisDetail: "Published community harassment rule",
+          facts: "Specific verified case details of the comment",
+        },
+      };
+      await expect(
+        f.service.hideContent(f.moderator, f.comment.id, { reason: "Only internal note" }),
+      ).rejects.toMatchObject({ code: "MODERATION_INVALID" });
+      await f.service.hideContent(f.moderator, f.comment.id, input);
+      const own = await db.consumerRightsRequest.findMany({
+        where: { kind: "DSA_MOD", affectedUserId: f.author.userId },
+        include: { deliveries: true },
+      });
+      expect(own).toHaveLength(1);
+      expect(own[0]!.status).toBe("VERIFIED");
+      expect(own[0]!.deliveries.map((d) => d.kind)).toEqual(["OPERATOR"]);
+      expect(
+        await db.consumerRightsRequest.count({
+          where: { kind: "DSA_MOD", affectedUserId: f.owner.userId },
+        }),
+      ).toBe(0);
+    });
     it("rejects ordinary users and collection admins, even with forged platform role claims", async () => {
       const f = await fixture();
       const admin = await user();
@@ -105,7 +171,14 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION === "1")(
           code: "MODERATION_FORBIDDEN",
         });
         await expect(
-          f.service.hideContent(actor, f.comment.id, { reason: "Unauthorized" }),
+          f.service.hideContent(actor, f.comment.id, {
+            reason: "Unauthorized",
+            statement: {
+              basis: "TERMS",
+              basisDetail: "Fixture documented community rules",
+              facts: "Fixture evaluated content and specific factual basis",
+            },
+          }),
         ).rejects.toMatchObject({ code: "MODERATION_FORBIDDEN" });
       }
       expect(
@@ -116,6 +189,11 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION === "1")(
       const f = await fixture();
       await f.service.hideContent(f.moderator, f.comment.id, {
         reason: "Investigating the report",
+        statement: {
+          basis: "TERMS",
+          basisDetail: "Fixture documented community rules",
+          facts: "Fixture evaluated content and specific factual basis",
+        },
       });
       expect(
         (await createCommentService(db).listComments(null, { target: f.target })).comments,
@@ -158,16 +236,42 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION === "1")(
       const f = await fixture(),
         comments = createCommentService(db);
       await comments.moderateOwnContentComment(f.owner, f.comment.id, { hidden: true });
-      await f.service.hideContent(f.moderator, f.comment.id, { reason: "Check" });
+      await f.service.hideContent(f.moderator, f.comment.id, {
+        reason: "Check",
+        statement: {
+          basis: "TERMS",
+          basisDetail: "Fixture documented community rules",
+          facts: "Fixture evaluated content and specific factual basis",
+        },
+      });
       await f.service.restoreContent(f.moderator, f.comment.id, {
         reason: "Platform restriction lifted",
+        statement: {
+          basis: "TERMS",
+          basisDetail: "Fixture documented community rules",
+          facts: "Fixture evaluated content and specific factual basis",
+        },
       });
       expect((await comments.listComments(null, { target: f.target })).comments).toEqual([]);
       await comments.moderateOwnContentComment(f.owner, f.comment.id, { hidden: false });
       expect((await comments.listComments(null, { target: f.target })).comments).toHaveLength(1);
       await comments.deleteOwnComment(f.author, f.comment.id);
-      await f.service.hideContent(f.moderator, f.comment.id, { reason: "Preserve pending review" });
-      await f.service.restoreContent(f.moderator, f.comment.id, { reason: "Review restored only" });
+      await f.service.hideContent(f.moderator, f.comment.id, {
+        reason: "Preserve pending review",
+        statement: {
+          basis: "TERMS",
+          basisDetail: "Fixture documented community rules",
+          facts: "Fixture evaluated content and specific factual basis",
+        },
+      });
+      await f.service.restoreContent(f.moderator, f.comment.id, {
+        reason: "Review restored only",
+        statement: {
+          basis: "TERMS",
+          basisDetail: "Fixture documented community rules",
+          facts: "Fixture evaluated content and specific factual basis",
+        },
+      });
       expect((await comments.listComments(null, { target: f.target })).comments).toEqual([]);
       expect((await f.service.getCommentForReview(f.moderator, f.comment.id)).deleted).toBe(true);
     });
@@ -214,6 +318,11 @@ describe.runIf(process.env.RUN_DATABASE_INTEGRATION === "1")(
       });
       await f.service.hideContent(f.moderator, f.comment.id, {
         reason: "Preserve pending investigation",
+        statement: {
+          basis: "TERMS",
+          basisDetail: "Fixture documented community rules",
+          facts: "Fixture evaluated content and specific factual basis",
+        },
       });
       await createCommentService(db).deleteOwnComment(f.author, f.comment.id);
       await f.service.resolveReport(f.moderator, f.report.id, {

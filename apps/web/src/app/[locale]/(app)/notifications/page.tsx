@@ -11,5 +11,12 @@ export default async function NotificationsPage({
   const { locale } = await params;
   setRequestLocale(locale);
   const viewer = await communityPageSession(locale);
-  return <NotificationCenter locale={locale} moderator={viewer.moderator} />;
+  return (
+    <>
+      <a href={"/" + locale + "/account/moderation-decisions"}>
+        {locale === "de" ? "Meine Moderationsentscheidungen" : "My moderation decisions"}
+      </a>
+      <NotificationCenter locale={locale} moderator={viewer.moderator} />
+    </>
+  );
 }

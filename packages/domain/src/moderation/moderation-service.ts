@@ -1,10 +1,10 @@
 import { communityEventHandlers } from "../notifications/community-event-handlers";
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
 import { Prisma } from "@sammlerraum/db/search-sql";
 import {
   ModerationError,
-  ModerationReasonSchema,
+  ModerationVisibilitySchema,
   ResolveCommunityReportSchema,
   ModerationReportQuerySchema,
   ModerationIdSchema,
@@ -109,7 +109,7 @@ export function createModerationService(db: CommunityDatabase) {
   }
   async function setHidden(who: CommunityActor, idInput: string, input: unknown, hidden: boolean) {
     const id = parse(ModerationIdSchema, idInput),
-      value = parse(ModerationReasonSchema, input);
+      value = parse(ModerationVisibilitySchema, input);
     return run(who, async (tx, actor) => {
       const meta = await commentLock(tx, actor, id);
       const [reported] = await tx.$queryRaw<{ id: string }[]>(
@@ -118,6 +118,61 @@ export function createModerationService(db: CommunityDatabase) {
       if (!reported) return absent();
       const before = meta.moderationHiddenAt !== null;
       if (before !== hidden) {
+        const [recipient] = await tx.$queryRaw<{ email: string; emailVerified: boolean }[]>(
+          Prisma.sql`SELECT email,"emailVerified" FROM "user" WHERE id=${meta.authorId} FOR SHARE`,
+        );
+        const mail =
+          recipient?.emailVerified &&
+          z.email().max(254).safeParse(recipient.email).success &&
+          !/[;,\p{Cc}]/u.test(recipient.email)
+            ? recipient.email
+            : "";
+        const caseId = randomUUID(),
+          now = new Date(),
+          description = {
+            commentId: id,
+            action: hidden ? "RESTRICTED" : "RESTORED",
+            source: "NOTICE",
+            ...value.statement,
+            scope: "Visibility of this comment in Sammlerraum",
+            duration: hidden
+              ? "Until reviewed and restored; no automatic expiry"
+              : "Restriction lifted",
+            automation: "NONE",
+          };
+        const notice = [
+          "Sammlerraum · Begründung / Statement of reasons",
+          "Referenz / Reference: " + caseId,
+          "Kommentar-ID / Comment ID: " + id,
+          "Datum / Date: " + now.toISOString(),
+          "Maßnahme / Measure: " +
+            (hidden
+              ? "Kommentar ausgeblendet / Comment hidden"
+              : "Plattformbeschränkung aufgehoben / Platform restriction lifted"),
+          "Rechtliche oder vertragliche Grundlage / Legal or contractual basis: " +
+            value.statement.basis +
+            " — " +
+            value.statement.basisDetail,
+          "Tatsachen / Facts: " + value.statement.facts,
+          "Geltungsbereich / Scope: Sichtbarkeit dieses Kommentars in Sammlerraum / visibility of this comment in Sammlerraum",
+          "Dauer / Duration: " +
+            (hidden
+              ? "Bis zur überprüften Aufhebung, kein automatisches Ende / until reviewed and restored, no automatic expiry"
+              : "Aufgehoben / lifted"),
+          "Auslöser / Source: Community-Meldung / community report",
+          "Automatisierung / Automation: keine / none",
+          "Abhilfe / Remedies: Manuelle Überprüfung / manual review: contact@kamilunavo.com. Gesetzliche oder gerichtliche Rechtsbehelfe und Beschwerde nach Art.53 DSA bleiben möglich / statutory and judicial remedies and Art.53 DSA complaint remain available.",
+        ].join("\n");
+        await tx.$queryRaw(
+          Prisma.sql`INSERT INTO "ConsumerRightsRequest"(id,"requestKey",fingerprint,kind,locale,email,declaration,receipt,"receivedAt",status,"affectedUserId") VALUES(${caseId}::uuid,${caseId}::uuid,${createHash("sha256").update(caseId).digest("hex")},'DSA_MOD','de',${mail},${JSON.stringify(description)}::jsonb,${notice},${now},${mail ? "RESOLVED" : "VERIFIED"},${meta.authorId})`,
+        );
+        await tx.$queryRaw(
+          Prisma.sql`INSERT INTO "ConsumerRightsMail"(id,"requestId",kind) VALUES(${randomUUID()}::uuid,${caseId}::uuid,'OPERATOR')`,
+        );
+        if (mail)
+          await tx.$queryRaw(
+            Prisma.sql`INSERT INTO "ConsumerRightsMail"(id,"requestId",kind,"targetEmail","messageSubject","messageText") VALUES(${randomUUID()}::uuid,${caseId}::uuid,'STATEMENT',${mail},'Sammlerraum · Begründung / Statement of reasons',${notice})`,
+          );
         await tx.$queryRaw(
           Prisma.sql`UPDATE "CommunityComment" SET "moderationHiddenAt"=${hidden ? Prisma.sql`timezone('UTC',clock_timestamp())` : Prisma.sql`NULL`} WHERE id=${id}::uuid`,
         );
