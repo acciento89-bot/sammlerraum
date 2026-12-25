@@ -61,11 +61,7 @@ export async function PublicCollectorHub({ locale }: { locale: "de" | "en" }) {
         <section className="hub-welcome" aria-labelledby="page-title">
           <div className="hub-welcome-copy">
             <p className="hub-kicker">{t("eyebrow")}</p>
-            <h1 id="page-title">
-              {locale === "de"
-                ? "Deine Sammlung. Deine Geschichten."
-                : "Your collection. Your stories."}
-            </h1>
+            <h1 id="page-title">{t("title")}</h1>
             <p>{t("intro")}</p>
             <div className="hub-archive-actions">
               <Link className="hub-gold-button" href={`/${locale}/register`}>

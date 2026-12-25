@@ -19,13 +19,16 @@ for (const locale of ["de", "en"] as const) {
       await expect(page).toHaveTitle(copy.SEO[key].title);
       const heading =
         key === "home"
-          ? copy.Home.title
+          ? copy.CollectorHub.title
           : key === "features"
             ? copy.SEO.featuresTitle
             : copy.Billing.pricingTitle;
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
       await expect(
         page.getByRole("heading", { level: 1, name: heading, exact: true }),
       ).toBeVisible();
+      if (key === "home")
+        await expect(page.getByRole("region", { name: heading, exact: true })).toBeVisible();
       await expect(page.locator("html")).toHaveAttribute("lang", locale);
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
         "href",
