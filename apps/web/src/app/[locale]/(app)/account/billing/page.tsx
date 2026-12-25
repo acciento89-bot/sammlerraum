@@ -1,3 +1,4 @@
+import { consumerCheckoutAvailable } from "@sammlerraum/config/consumer-rights";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -38,6 +39,20 @@ export default async function BillingPage({
     <section className="account-shell billing-shell">
       <AccountNav locale={locale} />
       <h1>{t("accountTitle")}</h1>
+      <div className="consumer-rights-links">
+        <a href={`/legal/${locale}/terms`}>
+          {locale === "de" ? "Vertragsinformationen" : "Contract information"}
+        </a>
+        <a href={`/legal/${locale}/withdrawal`}>
+          {locale === "de" ? "Widerrufsbelehrung" : "Withdrawal information"}
+        </a>
+        <a href={`/${locale}/consumer-rights/cancel`}>
+          {locale === "de" ? "Verträge hier kündigen" : "Cancel contracts here"}
+        </a>
+        <a href={`/${locale}/consumer-rights/withdraw`}>
+          {locale === "de" ? "Vertrag widerrufen" : "Withdraw from contract"}
+        </a>
+      </div>
       {overview && catalog ? (
         <BillingPanel
           locale={locale}
@@ -45,6 +60,7 @@ export default async function BillingPage({
           policy={catalog.policy}
           offers={catalog.offers}
           paymentsEnabled={billingPaymentActionsEnabled()}
+          newCheckoutEnabled={consumerCheckoutAvailable(process.env, "MONTHLY")}
           returned={query.checkout === "success"}
         />
       ) : (

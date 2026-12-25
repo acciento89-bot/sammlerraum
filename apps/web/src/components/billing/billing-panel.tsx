@@ -15,6 +15,7 @@ export function BillingPanel({
   policy,
   offers,
   paymentsEnabled,
+  newCheckoutEnabled = false,
   returned,
 }: {
   locale: "de" | "en";
@@ -22,6 +23,7 @@ export function BillingPanel({
   policy: BillingPolicy | null;
   offers: BillingOffer[] | null;
   paymentsEnabled: boolean;
+  newCheckoutEnabled?: boolean;
   returned: boolean;
 }) {
   const t = useTranslations("Billing"),
@@ -213,6 +215,7 @@ export function BillingPanel({
             policy={policy}
             offers={offers}
             busy={busy || !paymentsEnabled}
+            checkoutAllowed={(cadence) => newCheckoutEnabled && cadence === "MONTHLY"}
             choose={(cadence) => void action("checkout", cadence)}
           />
         </section>

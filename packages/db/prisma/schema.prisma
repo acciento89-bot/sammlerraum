@@ -2025,3 +2025,52 @@ model AIAnalysisAdmission {
 
   @@index([ownerId, admittedAt])
 }
+
+model ConsumerRightsRequest {
+  id String @id @default(uuid()) @db.Uuid
+  requestKey String @unique @db.Uuid
+  fingerprint String @db.VarChar(64)
+  kind String @db.VarChar(8)
+  locale String @db.VarChar(2)
+  email String @db.VarChar(254)
+  declaration Json
+  receipt String
+  receivedAt DateTime @default(now()) @db.Timestamptz(3)
+  status String @default("PENDING") @db.VarChar(16)
+  reviewedAt DateTime? @db.Timestamptz(3)
+  operatorNote String? @db.VarChar(1000)
+  deliveries ConsumerRightsMail[]
+  reviews ConsumerRightsReview[]
+
+  @@index([status, receivedAt])
+  @@index([email, receivedAt])
+}
+
+model ConsumerRightsMail {
+  id String @id @default(uuid()) @db.Uuid
+  requestId String @db.Uuid
+  request ConsumerRightsRequest @relation(fields:[requestId], references:[id], onDelete:Restrict, onUpdate:Restrict)
+  kind String @db.VarChar(12)
+  status String @default("PENDING") @db.VarChar(16)
+  attempts Int @default(0)
+  leaseToken String? @db.Uuid
+  leaseUntil DateTime? @db.Timestamptz(3)
+  nextAttemptAt DateTime @default(now()) @db.Timestamptz(3)
+  sentAt DateTime? @db.Timestamptz(3)
+
+  @@unique([requestId,kind])
+  @@index([status,nextAttemptAt])
+}
+
+
+model ConsumerRightsReview {
+  id String @id @default(uuid()) @db.Uuid
+  requestId String @db.Uuid
+  request ConsumerRightsRequest @relation(fields:[requestId], references:[id], onDelete:Restrict, onUpdate:Restrict)
+  operatorId String
+  action String @db.VarChar(16)
+  note String @db.VarChar(1000)
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@index([requestId,createdAt])
+}

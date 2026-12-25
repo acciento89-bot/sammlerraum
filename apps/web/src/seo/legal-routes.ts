@@ -1,6 +1,6 @@
 import { isPublicLocale, type PublicLocale } from "./public-pages";
 
-export type LegalDocumentKind = "privacy" | "imprint";
+export type LegalDocumentKind = "privacy" | "imprint" | "terms" | "withdrawal";
 
 export function legalHref(locale: PublicLocale, document: LegalDocumentKind): string {
   return `/legal/${locale}/${document}`;
@@ -8,6 +8,6 @@ export function legalHref(locale: PublicLocale, document: LegalDocumentKind): st
 
 /** Separate from document copy so the client language navigation stays small. */
 export function legalLocaleHref(path: string, locale: string): string | null {
-  const match = /^\/legal\/(?:de|en)\/(privacy|imprint)$/u.exec(path);
+  const match = /^\/legal\/(?:de|en)\/(privacy|imprint|terms|withdrawal)$/u.exec(path);
   return match && isPublicLocale(locale) ? legalHref(locale, match[1] as LegalDocumentKind) : null;
 }

@@ -10,6 +10,8 @@ import { OpenAICollectibleProvider } from "@sammlerraum/ai/openai-provider";
 import { createAIAnalysisService } from "@sammlerraum/domain/ai/ai-analysis-service";
 import { createAnalyzeItemJob, AI_ANALYZE_ITEM_JOB } from "./jobs/analyze-item";
 import { createAIAnalysisDispatcher } from "./jobs/ai-analysis-dispatcher";
+import { consumerOperatorEmail } from "@sammlerraum/config/consumer-rights";
+import { createConsumerRightsMailDispatcher } from "./jobs/consumer-rights-mail";
 import { createSmtpProvider } from "@sammlerraum/email/smtp-provider";
 import { createSendEmailJob, NOTIFICATION_EMAIL_JOB } from "./jobs/send-email";
 import { createNotificationEmailRepository } from "./jobs/notification-email-repository";
@@ -172,6 +174,24 @@ async function startProductionWorker(): Promise<void> {
     );
     notificationDispatcher = createNotificationEmailDispatcher(emailRepository, client, console);
   }
+  // Legal receipts are not optional marketing/community notifications. The outbox
+  // is durable even during SMTP downtime; missing configuration is surfaced for ops.
+  let consumerRightsDispatcher: ReturnType<typeof createConsumerRightsMailDispatcher> | undefined;
+  try {
+    const smtp = parseNotificationEmailEnv({ ...process.env, NOTIFICATION_EMAIL_ENABLED: "true" });
+    if (smtp)
+      consumerRightsDispatcher = createConsumerRightsMailDispatcher(
+        prisma,
+        createSmtpProvider(smtp),
+        {
+          operatorEmail: consumerOperatorEmail(process.env) ?? "contact@kamilunavo.com",
+          appOrigin: serverEnv.APP_ORIGIN,
+        },
+        console,
+      );
+  } catch {
+    console.error("Consumer rights SMTP unavailable; durable declarations require operator review");
+  }
   let aiDispatcher: ReturnType<typeof createAIAnalysisDispatcher> | undefined;
   if (serverEnv.AI_ANALYSIS_ENABLED) {
     // Server config has already required an explicit model, key and positive admission budget.
@@ -217,6 +237,7 @@ async function startProductionWorker(): Promise<void> {
     exportDispatcher,
     reportDispatcher,
     ...(notificationDispatcher ? { notificationDispatcher } : {}),
+    ...(consumerRightsDispatcher ? { consumerRightsDispatcher } : {}),
     ...(aiDispatcher ? { aiDispatcher } : {}),
     ...(billingDispatcher ? { billingDispatcher } : {}),
     importDispatcher,

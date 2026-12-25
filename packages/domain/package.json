@@ -84,7 +84,8 @@
     "./seo/search-preference-service": "./src/seo/search-preference-service.ts",
     "./seo/indexability": "./src/seo/indexability.ts",
     "./seo/sitemap-service": "./src/seo/sitemap-service.ts",
-    "./seo/public-page-query": "./src/seo/public-page-query.ts"
+    "./seo/public-page-query": "./src/seo/public-page-query.ts",
+    "./consumer/consumer-rights": "./src/consumer/consumer-rights.ts"
   },
   "scripts": {
     "build": "pnpm typecheck",

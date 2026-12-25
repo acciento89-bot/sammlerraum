@@ -1,3 +1,4 @@
+import { consumerCheckoutAvailable } from "@sammlerraum/config/consumer-rights";
 import { BillingError } from "@sammlerraum/contracts/billing";
 import { createBillingRouteHandlers } from "./billing-routes";
 export async function billingHandlers() {
@@ -16,6 +17,7 @@ export async function billingHandlers() {
   ]);
   return createBillingRouteHandlers({
     appOrigin: serverEnv.APP_ORIGIN,
+    allowCheckout: (cadence) => consumerCheckoutAvailable(process.env, cadence),
     getSession: (headers) =>
       auth.api.getSession({ headers, query: { disableCookieCache: true, disableRefresh: true } }),
     getService: () => {

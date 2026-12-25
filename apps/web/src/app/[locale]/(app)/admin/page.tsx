@@ -80,6 +80,9 @@ export default async function AdminPage({
       <header>
         <p className={styles.eyebrow}>{de ? "Geschützter Inhaberbereich" : "Private owner area"}</p>
         <h1>{de ? "Nutzer & Registrierungen" : "Users & registrations"}</h1>
+        <Link href={`/${locale}/admin/consumer-rights`}>
+          {de ? "Verbrauchererklärungen bearbeiten" : "Process consumer declarations"}
+        </Link>
         <p>
           {de
             ? "Direkt aus deiner Sammlerraum-Datenbank. Enthält auch eigene Konten und Testkonten; keine Zuordnung zu Werbeklicks."

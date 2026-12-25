@@ -884,3 +884,48 @@ body[data-sammlerraum-theme="museum"] {
     font-size: 11px;
   }
 }
+
+.consumer-rights-shell {
+  max-width: 760px;
+  margin-inline: auto;
+}
+.consumer-rights-card {
+  display: grid;
+  gap: 1rem;
+}
+.consumer-rights-form {
+  display: grid;
+  gap: 1rem;
+}
+.consumer-rights-form label {
+  display: grid;
+  gap: 0.45rem;
+}
+.consumer-rights-form input,
+.consumer-rights-form select,
+.consumer-rights-form textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.consumer-rights-form button {
+  min-height: 48px;
+}
+.consumer-receipt pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font: inherit;
+  border: 1px solid currentColor;
+  padding: 1rem;
+}
+.consumer-rights-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem 1rem;
+  align-items: center;
+}
+.consumer-rights-links a {
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}

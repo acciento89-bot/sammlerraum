@@ -31,6 +31,7 @@ type StartWorkerOptions = {
   aiDispatcher?: { start(): void; stop(): Promise<void> };
   billingDispatcher?: { start(): void; stop(): Promise<void> };
   notificationDispatcher?: { start(): void; stop(): Promise<void> };
+  consumerRightsDispatcher?: { start(): void; stop(): Promise<void> };
 };
 
 export type RunningWorker = {
@@ -96,6 +97,7 @@ export async function startWorker(options: StartWorkerOptions): Promise<RunningW
       await attempt(() => options.exportDispatcher?.stop());
       await attempt(() => options.reportDispatcher?.stop());
       await attempt(() => options.notificationDispatcher?.stop());
+      await attempt(() => options.consumerRightsDispatcher?.stop());
       await attempt(() => options.aiDispatcher?.stop());
       await attempt(() => options.billingDispatcher?.stop());
       await attempt(() => options.importDispatcher?.stop());
@@ -125,6 +127,7 @@ export async function startWorker(options: StartWorkerOptions): Promise<RunningW
     options.exportDispatcher?.start();
     options.reportDispatcher?.start();
     options.notificationDispatcher?.start();
+    options.consumerRightsDispatcher?.start();
     options.aiDispatcher?.start();
     options.billingDispatcher?.start();
     options.importDispatcher?.start();
