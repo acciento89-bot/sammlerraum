@@ -5,16 +5,10 @@ export function consumerBusinessPhone(env: Env): string | null {
 }
 export function consumerOperatorEmail(env: Env): string | null {
   const value = env.CONSUMER_OPERATOR_EMAIL?.trim();
-  return value && /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/u.test(value) ? value : null;
+  return value && /^[^\s@<>,;]+@[^\s@<>,;]+\.[^\s@<>,;]+$/u.test(value) ? value : null;
 }
-export function consumerCheckoutAvailable(env: Env, cadence: "MONTHLY" | "YEARLY"): boolean {
-  // Current annual Stripe price recurs annually. Do not start new annual B2C subscriptions
-  // until a reviewed contract + compliant renewal and prorated cancellation implementation exists.
-  return (
-    cadence === "MONTHLY" &&
-    env.CONSUMER_RIGHTS_DELIVERY_READY === "true" &&
-    env.CONSUMER_TERMS_REVIEWED === "true" &&
-    !!consumerBusinessPhone(env) &&
-    !!consumerOperatorEmail(env)
-  );
+export function consumerCheckoutAvailable(_env: Env, _cadence: "MONTHLY" | "YEARLY"): boolean {
+  // Both cadences require a verified complete contract snapshot and durable confirmation
+  // plus explicit consent/evidence for early performance. No flag can bypass this gate.
+  return false;
 }

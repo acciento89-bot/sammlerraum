@@ -4,6 +4,7 @@ import { auth } from "../../../../../lib/auth";
 import { requireAdmin } from "../../../../../lib/admin-users";
 import { prisma } from "@sammlerraum/db/client";
 import { setRequestLocale } from "next-intl/server";
+import { recordConsumerCompletion } from "@sammlerraum/domain/consumer/consumer-rights";
 import { z } from "zod";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -77,6 +78,14 @@ export default async function ConsumerOperations({
             reviewedAt: new Date(),
           },
         });
+      } else if (input.action === "RESOLVED") {
+        await recordConsumerCompletion(tx, userId, {
+          id: input.id,
+          actualEnd: String(form.get("actualEnd") ?? ""),
+          operatorNote: input.note,
+          customerMessage: String(form.get("customerMessage") ?? ""),
+          recipientVerified: (form.get("recipientVerified") === "on") as true,
+        });
       } else {
         const changed = await tx.consumerRightsRequest.updateMany({
           where: { id: input.id, status: input.action === "VERIFIED" ? "PENDING" : "VERIFIED" },
@@ -137,6 +146,9 @@ export default async function ConsumerOperations({
             {row.deliveries.map((mail) => (
               <li key={mail.id}>
                 {mail.kind} · {mail.status} · {mail.attempts}{" "}
+                {mail.status !== "SENT" &&
+                  Date.now() - row.receivedAt.getTime() > 600000 &&
+                  (de ? "· Zustellung prüfen" : "· Delivery overdue")}
                 {mail.status === "REVIEW" && (
                   <form action={review}>
                     <input type="hidden" name="id" value={mail.id} />
@@ -171,6 +183,24 @@ export default async function ConsumerOperations({
                     : "Record manual handling and consumer communication"}
                 <textarea name="note" required minLength={12} maxLength={600} />
               </label>
+              {row.status === "VERIFIED" && (
+                <>
+                  <label>
+                    {de ? "Tatsächlich bestätigtes Wirksamkeitsdatum" : "Verified effective date"}
+                    <input name="actualEnd" type="date" required />
+                  </label>
+                  <label>
+                    {de
+                      ? "Bestätigung an Verbraucher (keine Zugangsdaten)"
+                      : "Customer confirmation (no credentials)"}
+                    <textarea name="customerMessage" minLength={12} maxLength={2000} required />
+                  </label>
+                  <label>
+                    <input name="recipientVerified" type="checkbox" required />
+                    {de ? "Empfänger unabhängig überprüft" : "Recipient independently verified"}
+                  </label>
+                </>
+              )}
               <button>
                 {row.status === "PENDING"
                   ? de

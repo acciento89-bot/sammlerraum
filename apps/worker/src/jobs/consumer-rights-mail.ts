@@ -40,25 +40,34 @@ export function createConsumerRightsMailDispatcher(
       });
       if (!row || row.leaseToken !== leaseToken) continue;
       try {
-        const consumer = row.kind === "RECEIPT";
-        const subject = consumer
-          ? row.request.locale === "de"
-            ? "Sammlerraum · Eingangsbestätigung"
-            : "Sammlerraum · Acknowledgement"
-          : "Sammlerraum · Neue Verbraucherrechtserklärung";
+        const consumer = row.kind !== "OPERATOR";
+        const subject =
+          row.kind === "FINAL"
+            ? row.request.locale === "de"
+              ? "Sammlerraum · Bearbeitungsbestätigung"
+              : "Sammlerraum · Confirmation of handling"
+            : consumer
+              ? row.request.locale === "de"
+                ? "Sammlerraum · Eingangsbestätigung"
+                : "Sammlerraum · Acknowledgement"
+              : "Sammlerraum · Neue Verbraucherrechtserklärung";
         const text = consumer
-          ? row.request.receipt
+          ? (row.messageText ?? row.request.receipt)
           : "Neue Erklärung eingegangen. Fallreferenz: " +
             row.request.id +
             "\nBitte im geschützten Inhaberbereich prüfen: " +
             new URL("/de/admin/consumer-rights", config.appOrigin).href;
-        await provider.send({
-          deliveryId: row.id,
-          to: consumer ? row.request.email : config.operatorEmail,
-          subject,
-          text,
-          messageId: "<" + row.id + ".consumer-rights@" + new URL(config.appOrigin).hostname + ">",
-        });
+        await provider.send(
+          {
+            deliveryId: row.id,
+            to: consumer ? row.request.email : config.operatorEmail,
+            subject,
+            text,
+            messageId:
+              "<" + row.id + ".consumer-rights@" + new URL(config.appOrigin).hostname + ">",
+          },
+          { signal: AbortSignal.timeout(45000) },
+        );
         await db.consumerRightsMail.updateMany({
           where: { id: row.id, leaseToken, status: "SENDING" },
           data: { status: "SENT", sentAt: new Date(), leaseToken: null, leaseUntil: null },

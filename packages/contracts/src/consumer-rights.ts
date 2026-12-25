@@ -11,7 +11,7 @@ const common = {
     .trim()
     .email()
     .max(254)
-    .refine((v) => !/\p{Cc}/u.test(v)),
+    .refine((v) => !/[\p{Cc},;]/u.test(v)),
 };
 export const consumerDeclarationSchema = z
   .discriminatedUnion("kind", [

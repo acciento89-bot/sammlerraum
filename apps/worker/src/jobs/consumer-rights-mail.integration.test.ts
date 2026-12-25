@@ -20,7 +20,7 @@ test("durably records exactly one declaration & two mail jobs, dispatches receip
     desiredEnd: "",
   };
   try {
-    const service = createConsumerRightsService(db);
+    const service = createConsumerRightsService(db, { hmacKey: Buffer.alloc(32, 7) });
     const [first, repeat] = await Promise.all([service.submit(input), service.submit(input)]);
     expect(first).toEqual(repeat);
     expect(first.receipt).toContain("frühestmöglichen");
@@ -62,7 +62,7 @@ test("keeps ambiguous SMTP outcomes in durable review rather than silently marki
   const db = createTestDatabaseClient({ databaseUrl: databaseUrl! });
   const key = randomUUID();
   try {
-    const first = await createConsumerRightsService(db).submit({
+    const first = await createConsumerRightsService(db, { hmacKey: Buffer.alloc(32, 7) }).submit({
       requestKey: key,
       locale: "en",
       kind: "WITHDRAW",

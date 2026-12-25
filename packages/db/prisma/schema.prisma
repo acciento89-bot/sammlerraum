@@ -2057,6 +2057,7 @@ model ConsumerRightsMail {
   leaseUntil DateTime? @db.Timestamptz(3)
   nextAttemptAt DateTime @default(now()) @db.Timestamptz(3)
   sentAt DateTime? @db.Timestamptz(3)
+  messageText String?
 
   @@unique([requestId,kind])
   @@index([status,nextAttemptAt])
@@ -2070,6 +2071,8 @@ model ConsumerRightsReview {
   operatorId String
   action String @db.VarChar(16)
   note String @db.VarChar(1000)
+  actualEndAt DateTime? @db.Date
+  customerMessage String? @db.VarChar(2000)
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([requestId,createdAt])

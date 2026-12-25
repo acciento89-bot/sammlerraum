@@ -70,7 +70,7 @@ it("fail-closed gates new direct checkout without affecting existing portal acti
     CONSUMER_OPERATOR_EMAIL: "operator@example.test",
   };
   expect(consumerCheckoutAvailable({}, "MONTHLY")).toBe(false);
-  expect(consumerCheckoutAvailable(config, "MONTHLY")).toBe(true);
+  expect(consumerCheckoutAvailable(config, "MONTHLY")).toBe(false);
   expect(consumerCheckoutAvailable(config, "YEARLY")).toBe(false);
   const checkout = vi.fn(async () => ({ url: "fake" })),
     portal = vi.fn(async () => ({ url: "portal" }));
