@@ -15,6 +15,7 @@ import { createBillingWebhookService } from "@sammlerraum/domain/billing/webhook
 import { createCategoryTemplateMaintenanceService } from "@sammlerraum/domain/catalog/category-template-service";
 import { createConditionMaintenanceService } from "@sammlerraum/domain/condition/condition-service";
 import { credentialRateLimitFixture } from "./support/credential-rate-limit-fixture";
+import { assertNewCheckoutClosed } from "./support/closed-checkout-fixture";
 import { v1Seed } from "../../../packages/testing/src/v1-seed";
 const enabled = process.env.RUN_V1_E2E === "1",
   origin = "http://localhost:3000",
@@ -250,25 +251,18 @@ for (const locale of ["de", "en"] as const)
         await expect(page.getByText(copy.Catalog.conditionSaved, { exact: true })).toBeVisible();
         await checkpoint(page, info, locale, "private-item");
       });
-      await test.step("hosted checkout return cannot grant and signed mock webhook confirms Premium", async () => {
+      await test.step("new checkout stays closed; return cannot grant and signed legacy-customer webhook confirms Premium", async () => {
         await page.goto(`/${locale}/account/billing`);
         await expect(page.getByTestId("billing-plan")).toHaveText("Free");
-        await page.route("https://checkout.stripe.com/**", (route) =>
-          route.fulfill({
-            status: 200,
-            contentType: "text/plain",
-            body: "Owned offline V1 Checkout; no real purchase",
-          }),
-        );
-        await page.getByTestId("billing-offer-MONTHLY").getByRole("button").click();
-        await expect(page).toHaveURL(/^https:\/\/checkout\.stripe\.com\/c\/pay\/offline_/u);
+        await assertNewCheckoutClosed(page, db!, ownerId!, locale, origin);
         await page.goto(`/${locale}/account/billing?checkout=success`);
         await expect(page.getByTestId("billing-plan")).toHaveText("Free");
-        const account = await db!.billingAccount.findFirstOrThrow({
-          where: { subjectId: ownerId!, provider: "stripe_test" },
+        // Explicit synthetic historical account binding, representing a customer before
+        // the new-checkout gate. No production provider call or new public checkout.
+        const customerId = "cus_legacy_" + ownerId!.replaceAll("-", "");
+        await db!.billingAccount.create({
+          data: { subjectId: ownerId!, provider: "stripe_test", providerCustomerId: customerId },
         });
-        const customerId = account.providerCustomerId;
-        if (!customerId) throw Error("Actual offline checkout did not bind an owned customer");
         const subscriptionId = "sub_" + f.key,
           eventId = "evt_" + f.key;
         const event = {
