@@ -2058,6 +2058,8 @@ model ConsumerRightsMail {
   nextAttemptAt DateTime @default(now()) @db.Timestamptz(3)
   sentAt DateTime? @db.Timestamptz(3)
   messageText String?
+  messageSubject String? @db.VarChar(240)
+  targetEmail String? @db.VarChar(254)
 
   @@unique([requestId,kind])
   @@index([status,nextAttemptAt])
@@ -2073,6 +2075,7 @@ model ConsumerRightsReview {
   note String @db.VarChar(1000)
   actualEndAt DateTime? @db.Date
   customerMessage String? @db.VarChar(2000)
+  decision Json?
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
   @@index([requestId,createdAt])

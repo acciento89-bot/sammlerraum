@@ -85,7 +85,8 @@
     "./seo/indexability": "./src/seo/indexability.ts",
     "./seo/sitemap-service": "./src/seo/sitemap-service.ts",
     "./seo/public-page-query": "./src/seo/public-page-query.ts",
-    "./consumer/consumer-rights": "./src/consumer/consumer-rights.ts"
+    "./consumer/consumer-rights": "./src/consumer/consumer-rights.ts",
+    "./consumer/dsa-notice": "./src/consumer/dsa-notice.ts"
   },
   "scripts": {
     "build": "pnpm typecheck",

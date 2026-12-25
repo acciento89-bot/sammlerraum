@@ -41,7 +41,7 @@ export function createConsumerRightsMailDispatcher(
       if (!row || row.leaseToken !== leaseToken) continue;
       try {
         const consumer = row.kind !== "OPERATOR";
-        const subject =
+        const defaultSubject =
           row.kind === "FINAL"
             ? row.request.locale === "de"
               ? "Sammlerraum · Bearbeitungsbestätigung"
@@ -50,7 +50,7 @@ export function createConsumerRightsMailDispatcher(
               ? row.request.locale === "de"
                 ? "Sammlerraum · Eingangsbestätigung"
                 : "Sammlerraum · Acknowledgement"
-              : "Sammlerraum · Neue Verbraucherrechtserklärung";
+              : "Sammlerraum · Neue Rechtsanfrage";
         const text = consumer
           ? (row.messageText ?? row.request.receipt)
           : "Neue Erklärung eingegangen. Fallreferenz: " +
@@ -60,8 +60,8 @@ export function createConsumerRightsMailDispatcher(
         await provider.send(
           {
             deliveryId: row.id,
-            to: consumer ? row.request.email : config.operatorEmail,
-            subject,
+            to: consumer ? (row.targetEmail ?? row.request.email) : config.operatorEmail,
+            subject: row.messageSubject ?? defaultSubject,
             text,
             messageId:
               "<" + row.id + ".consumer-rights@" + new URL(config.appOrigin).hostname + ">",

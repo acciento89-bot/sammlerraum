@@ -67,10 +67,73 @@ export function legalDocument(
   kind: string,
   flags: OptionalIntegrations = { ai: false, billing: false, market: false },
 ): LegalDocument | null {
-  if (!isPublicLocale(locale) || !["privacy", "imprint", "terms", "withdrawal"].includes(kind))
+  if (
+    !isPublicLocale(locale) ||
+    !["privacy", "imprint", "terms", "withdrawal", "platform"].includes(kind)
+  )
     return null;
   const de = locale === "de";
   const phone = consumerBusinessPhone(process.env);
+  if (kind === "platform")
+    return {
+      title: de ? "Kontaktstelle und Inhaltsmoderation" : "Contact point and content moderation",
+      updated: "2026-12-25",
+      sections: [
+        controller(de),
+        {
+          id: "contact-point",
+          title: de ? "Behörden- und Nutzerkontaktstelle" : "Authority and user contact point",
+          paragraphs: de
+            ? [
+                "Elektronische Kontaktstelle für Nutzer, Behörden der Mitgliedstaaten, Europäische Kommission und Europäisches Gremium für digitale Dienste: contact@kamilunavo.com. Kommunikation ist auf Deutsch und Englisch möglich. Anfragen werden von Menschen bearbeitet; die Kontaktaufnahme ist nicht ausschließlich automatisiert.",
+              ]
+            : [
+                "Electronic contact point for recipients, Member State authorities, the European Commission and the European Board for Digital Services: contact@kamilunavo.com. Communication is possible in German and English. Requests are handled by people; contact is not exclusively automated.",
+              ],
+          links: [email],
+        },
+        {
+          id: "rules",
+          title: de ? "Regeln und Prüfung" : "Rules and review",
+          paragraphs: de
+            ? [
+                "Öffentlich geteilte Sammlungsinhalte, Profile und Kommentare dürfen keine rechtswidrigen Inhalte, Belästigung oder Spam enthalten. Meldungen werden geprüft; berechtigte Beschränkungen werden einzeln begründet. Beschränkungen müssen angemessen und verhältnismäßig sein; berechtigte Interessen und Grundrechte aller Beteiligten sind zu berücksichtigen. Entscheidungen werden nicht allein aufgrund einer Meldung automatisch getroffen.",
+              ]
+            : [
+                "Publicly shared collection content, profiles and comments must not contain illegal content, harassment or spam. Notices are reviewed; justified restrictions receive individualized reasons. Restrictions must be appropriate and proportionate, taking account of the legitimate interests and fundamental rights of all parties. A report alone does not trigger an automatic decision.",
+              ],
+        },
+        {
+          id: "notice",
+          title: de ? "Melden und Überprüfung beantragen" : "Report and request review",
+          paragraphs: de
+            ? [
+                "Meldungen sind ohne Konto über das öffentliche Formular möglich. Wir bestätigen den Eingang und teilen, sofern eine Kontaktadresse vorliegt, die Entscheidung mit. Betroffene können über die Kontaktstelle eine manuelle Überprüfung beantragen. Weitere gesetzliche und gerichtliche Rechtsbehelfe sowie eine Beschwerde nach Art. 53 DSA bei der zuständigen Koordinierungsstelle bleiben unberührt.",
+              ]
+            : [
+                "Anyone may report without an account using the public form. We acknowledge receipt and communicate the decision where contact information is available. Affected users may request manual review via the contact point. Other statutory and judicial remedies and an Article 53 DSA complaint to the competent Digital Services Coordinator remain available.",
+              ],
+          links: [
+            {
+              label: de ? "Rechtswidrige Inhalte melden" : "Report illegal content",
+              href: "/" + locale + "/report-illegal-content",
+            },
+            email,
+          ],
+        },
+        {
+          id: "data",
+          title: de ? "Daten von Meldungen" : "Notice data",
+          paragraphs: de
+            ? [
+                "Wir verarbeiten Meldungsdaten, Fundstelle, Begründung, Kontakt, Eingangszeit und Entscheidung für Prüfung, gesetzliche Pflichten und Rechtsbehelfe. Rechtsgrundlage: Art. 6 Abs. 1 lit. c DSGVO, soweit gesetzlich erforderlich, sonst lit. f bei berechtigtem Interesse an sicheren Diensten und Rechtsverteidigung. Kein Versand vertraulicher Angaben an unbeteiligte Personen. Speicherung nur für erforderliche Dauer.",
+              ]
+            : [
+                "We process notice details, location, reasons, contact, receipt time and decision for review, statutory duties and legal remedies. Legal basis: Article 6(1)(c) GDPR where legally required, otherwise (f) for legitimate interests in safe services and legal defence. No disclosure of confidential details to uninvolved persons. Retention only as needed.",
+              ],
+        },
+      ],
+    };
   if (kind === "terms" || kind === "withdrawal") {
     const rightsLinks = [
       {

@@ -100,6 +100,11 @@ export function ModerationCenter({ locale }: { locale: string }) {
         title={t("moderationTitle")}
         intro={t("moderationIntro")}
       />
+      <p>
+        {locale === "de"
+          ? "Bei tatsächlichen Inhaltsbeschränkungen muss eine individualisierte Begründung und die Abhilfemöglichkeit zeitnah an die betroffene Person mitgeteilt werden. Inhaber-Workflow unter Rechtsanfragen nutzen; eigeninitiierte Fälle derzeit zusätzlich dokumentieren."
+          : "When content is actually restricted, individualized reasons and available remedies must be promptly communicated to the affected person. Use the owner legal queue and separately document own-initiative cases."}
+      </p>
       {error && (
         <p role="alert" className="form-error">
           {error}

@@ -66,7 +66,14 @@ export default async function LocaleLayout({ children, params }: Props) {
               <Link href={legalHref(locale, "withdrawal")}>
                 {locale === "de" ? "Widerrufsbelehrung" : "Withdrawal information"}
               </Link>
+              {" · "}
+              <Link href={legalHref(locale, "platform")}>
+                {locale === "de" ? "Kontaktstelle und Moderation" : "Contact point and moderation"}
+              </Link>
               <span className="consumer-rights-links">
+                <Link href={"/" + locale + "/report-illegal-content"}>
+                  {locale === "de" ? "Rechtswidrige Inhalte melden" : "Report illegal content"}
+                </Link>
                 <Link href={`/${locale}/consumer-rights/cancel`}>
                   {locale === "de" ? "Verträge hier kündigen" : "Cancel contracts here"}
                 </Link>

@@ -5,6 +5,8 @@ import { requireAdmin } from "../../../../../lib/admin-users";
 import { prisma } from "@sammlerraum/db/client";
 import { setRequestLocale } from "next-intl/server";
 import { recordConsumerCompletion } from "@sammlerraum/domain/consumer/consumer-rights";
+import { recordDsaDecision } from "@sammlerraum/domain/consumer/dsa-notice";
+import { dsaDecisionSchema } from "@sammlerraum/contracts/dsa-notice";
 import { z } from "zod";
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
@@ -108,11 +110,41 @@ export default async function ConsumerOperations({
     });
     redirect(`/${locale}/admin/consumer-rights`);
   }
+  async function decide(form: FormData) {
+    "use server";
+    const userId = await ownAdmin(locale);
+    const input = dsaDecisionSchema.parse(
+      Object.fromEntries(
+        [
+          "id",
+          "action",
+          "basis",
+          "basisDetail",
+          "facts",
+          "measure",
+          "scope",
+          "duration",
+          "source",
+          "automation",
+          "automatedDetail",
+          "affectedEmail",
+        ].map((key) => [key, String(form.get(key) ?? "")]),
+      ),
+    );
+    if (input.action === "RESTRICTED" && form.get("recipientVerified") !== "on")
+      throw Error("Verified recipient required");
+    await recordDsaDecision(prisma, userId, input);
+    redirect("/" + locale + "/admin/consumer-rights");
+  }
   const de = locale === "de";
   return (
     <section className="account-shell consumer-rights-shell">
       <a href={`/${locale}/admin`}>{de ? "Zurück zum Inhaberbereich" : "Back to owner area"}</a>
-      <h1>{de ? "Verbrauchererklärungen" : "Consumer declarations"}</h1>
+      <h1>
+        {de
+          ? "Verbrauchererklärungen und Inhaltsmeldungen"
+          : "Consumer declarations and content notices"}
+      </h1>
       <p>
         {de
           ? "Vertraulicher Arbeitsvorrat. Prüfe Vertragszuordnung und Identität, bearbeite die Erklärung entsprechend ihrem Zugang und dokumentiere die Ausführung. Keine dieser Schaltflächen löst eine Stripe-Kündigung oder Rückzahlung aus. Bei unklarer Mailzustellung vor Wiederholung klären, ob der Beleg bereits empfangen wurde."
@@ -130,6 +162,14 @@ export default async function ConsumerOperations({
             {row.kind} · {row.status}
           </h2>
           <pre>{row.receipt}</pre>
+          {row.kind === "DSA" && (
+            <p>
+              {de
+                ? "Kontaktadresse der meldenden Person (vertraulich): "
+                : "Reporter email (confidential): "}
+              {row.email || (de ? "Nicht angegeben" : "Not provided")}
+            </p>
+          )}
           {row.reviews.length > 0 && (
             <ol>
               {row.reviews.map((event) => (
@@ -165,7 +205,84 @@ export default async function ConsumerOperations({
               </li>
             ))}
           </ul>
-          {row.status !== "RESOLVED" && (
+          {row.kind === "DSA" && row.status !== "RESOLVED" && (
+            <form className="consumer-rights-form" action={decide}>
+              <p>
+                {de
+                  ? "Dokumentiere nur tatsächlich geprüfte Entscheidungen, und verwende keine vertraulichen Angaben in der Begründung. Dieses Formular moderiert keine Inhalte."
+                  : "Record only actual reviewed decisions. Exclude confidential information from reasons. This form does not moderate content."}
+              </p>
+              <input type="hidden" name="id" value={row.id} />
+              <label>
+                {de ? "Entscheidung" : "Decision"}
+                <select name="action">
+                  <option value="NO_ACTION">{de ? "Keine Beschränkung" : "No restriction"}</option>
+                  <option value="RESTRICTED">
+                    {de ? "Tatsächlich eingeschränkt" : "Actually restricted"}
+                  </option>
+                  <option value="RESTORED">{de ? "Wiederhergestellt" : "Restored"}</option>
+                </select>
+              </label>
+              <label>
+                {de ? "Grundlage" : "Basis"}
+                <select name="basis">
+                  <option value="NONE">
+                    {de ? "Keine Beschränkungsgrundlage" : "No restriction basis"}
+                  </option>
+                  <option value="TERMS">Terms</option>
+                  <option value="LAW">Law</option>
+                </select>
+              </label>
+              {(
+                [
+                  ["basisDetail", "Grundlage im Detail / Detailed basis", 1000],
+                  ["facts", "Tatsachen / Facts", 1500],
+                  ["measure", "Maßnahme / Measure", 600],
+                  ["scope", "Geltungsbereich / Scope", 200],
+                  ["duration", "Dauer / Duration", 200],
+                ] as const
+              ).map(([name, label, max]) => (
+                <label key={name}>
+                  {label}
+                  <textarea name={name} maxLength={max} required />
+                </label>
+              ))}
+              <label>
+                Auslöser / Source
+                <select name="source">
+                  <option value="NOTICE">Notice</option>
+                  <option value="OWN_INITIATIVE">Own initiative</option>
+                </select>
+              </label>
+              <label>
+                Automatisierung / Automation
+                <select name="automation">
+                  <option value="NONE">None</option>
+                  <option value="USED">Used</option>
+                </select>
+              </label>
+              <label>
+                Details of automation
+                <textarea name="automatedDetail" maxLength={1000} />
+              </label>
+              <label>
+                {de
+                  ? "Unabhängig geprüfte E-Mail der betroffenen Person (bei Beschränkung)"
+                  : "Independently verified affected recipient email (for restrictions)"}
+                <input type="email" name="affectedEmail" maxLength={254} />
+              </label>
+              <label>
+                <input type="checkbox" name="recipientVerified" />
+                {de ? "Empfänger unabhängig überprüft" : "Recipient independently verified"}
+              </label>
+              <button>
+                {de
+                  ? "Entscheidung dokumentieren und Mitteilung einreihen"
+                  : "Record decision and queue notices"}
+              </button>
+            </form>
+          )}
+          {row.kind !== "DSA" && row.status !== "RESOLVED" && (
             <form className="consumer-rights-form" action={review}>
               <input type="hidden" name="id" value={row.id} />
               <input

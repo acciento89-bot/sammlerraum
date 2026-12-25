@@ -49,7 +49,8 @@
     "./billing": "./src/billing.ts",
     "./billing-ui": "./src/billing-ui.ts",
     "./search-indexing": "./src/search-indexing.ts",
-    "./consumer-rights": "./src/consumer-rights.ts"
+    "./consumer-rights": "./src/consumer-rights.ts",
+    "./dsa-notice": "./src/dsa-notice.ts"
   },
   "scripts": {
     "build": "pnpm typecheck",
