@@ -64,4 +64,38 @@ describe("public release information", () => {
     expect(active).toContain("Stripe");
     expect(active).not.toContain("not enabled");
   });
+  it("publishes only the approved business telephone with the email alternative in both owned legal documents", () => {
+    for (const locale of ["de", "en"])
+      for (const kind of ["imprint", "privacy"]) {
+        const document = subject.legalDocument(locale, kind)!;
+        const links = document.sections.flatMap((section) => section.links ?? []);
+        expect(links.filter((link) => link.href.startsWith("tel:"))).toEqual([
+          { label: "+49 211 97533316", href: "tel:+4921197533316" },
+        ]);
+        expect(links.some((link) => link.href === "mailto:contact@kamilunavo.com")).toBe(true);
+        const supplier = document.sections.find((section) => section.id === "supplier");
+        expect(
+          supplier?.paragraphs.some((line) => /^(?:Telefon|Phone):/u.test(line)) ?? false,
+        ).toBe(false);
+      }
+  });
+
+  it("discloses Sona incoming AI call processing separately from image analysis, with human email alternative and provider sources", () => {
+    for (const locale of ["de", "en"]) {
+      const phone = subject
+        .legalDocument(locale, "privacy")
+        ?.sections.find((section) => section.id === "phone-ai");
+      expect(phone).toBeDefined();
+      const text = JSON.stringify(phone);
+      expect(text).toContain("sipgate GmbH");
+      expect(text).toContain("sona");
+      expect(text).toMatch(/Transkript|transcript/iu);
+      expect(text).toMatch(/Zusammenfassung|summary/iu);
+      expect(text).toContain("contact@kamilunavo.com");
+      expect(text).toMatch(/Art(?:ikel|icle|\.)?\s*6/iu);
+      expect(text).toContain("https://sona.sipgate.de/unterauftragnehmer/");
+      expect(text).toContain("https://sona.sipgate.de/dsgvo-ki-telefonie/");
+      expect(text).not.toMatch(/keine (?:Aufzeichnung|Speicherung)|no (?:recording|storage)/iu);
+    }
+  });
 });
