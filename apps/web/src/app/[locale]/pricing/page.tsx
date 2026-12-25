@@ -8,7 +8,7 @@ import { isPublicLocale } from "../../../seo/public-pages";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { publicBillingCatalog } from "../../../lib/billing-ui-runtime";
 import {
-  consumerBusinessPhone,
+  consumerPublicBusinessPhone,
   consumerCheckoutAvailable,
 } from "@sammlerraum/config/consumer-rights";
 import { PricePlans } from "../../../components/billing/price-plans";
@@ -44,7 +44,8 @@ export default async function PricingPage({
         <p>
           Piotr Kaminski – Kamilunavo, Otto-Braun-Straße 14, 40595 Düsseldorf ·{" "}
           <a href="mailto:contact@kamilunavo.com">contact@kamilunavo.com</a>
-          {consumerBusinessPhone(process.env) && ` · ${consumerBusinessPhone(process.env)}`}
+          {" · "}
+          <a href={consumerPublicBusinessPhone.href}>{consumerPublicBusinessPhone.display}</a>
         </p>
         <p>
           {locale === "de"

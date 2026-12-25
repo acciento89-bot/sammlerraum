@@ -63,6 +63,21 @@ for (const locale of ["de", "en"] as const) {
     await expect(
       page.getByRole("contentinfo").getByRole("link", { name: imprint, exact: true }),
     ).toHaveAttribute("href", `/legal/${locale}/imprint`);
+    for (const path of [
+      `/${locale}/pricing`,
+      `/legal/${locale}/terms`,
+      `/legal/${locale}/withdrawal`,
+      `/legal/${locale}/privacy`,
+      `/legal/${locale}/imprint`,
+    ]) {
+      expect((await page.goto(path))?.status()).toBe(200);
+      const phone = page.locator('a[href^="tel:"]');
+      await expect(phone).toHaveCount(1);
+      await expect(phone).toHaveAttribute("href", "tel:+4921197533316");
+    }
+    await expect(page.getByRole("link", { name: /contact@kamilunavo.com/ }).first()).toBeVisible();
+    expect((await page.goto(`/legal/${locale}/platform`))?.status()).toBe(200);
+    await expect(page.locator('a[href^="tel:"]')).toHaveCount(0);
     expect((await page.goto(`/legal/${locale}/unknown`))?.status()).toBe(404);
     expect((await page.goto("/legal/fr/privacy"))?.status()).toBe(404);
   });

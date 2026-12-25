@@ -1,3 +1,9 @@
+/** Public contact line approved for the services. Do not expose a private fallback. */
+export const consumerPublicBusinessPhone = Object.freeze({
+  display: "+49 211 97533316",
+  e164: "+4921197533316",
+  href: "tel:+4921197533316",
+});
 type Env = Record<string, string | undefined>;
 export function consumerBusinessPhone(env: Env): string | null {
   const value = env.CONSUMER_BUSINESS_PHONE?.trim();

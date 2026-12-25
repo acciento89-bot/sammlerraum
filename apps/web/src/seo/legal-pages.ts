@@ -1,4 +1,4 @@
-import { consumerBusinessPhone } from "@sammlerraum/config/consumer-rights";
+import { consumerPublicBusinessPhone } from "@sammlerraum/config/consumer-rights";
 import { isPublicLocale } from "./public-pages";
 export { legalHref, legalLocaleHref, type LegalDocumentKind } from "./legal-routes";
 
@@ -73,7 +73,10 @@ export function legalDocument(
   )
     return null;
   const de = locale === "de";
-  const phone = consumerBusinessPhone(process.env);
+  const phone = {
+    label: (de ? "Telefon: " : "Phone: ") + consumerPublicBusinessPhone.display,
+    href: consumerPublicBusinessPhone.href,
+  };
   if (kind === "platform")
     return {
       title: de ? "Kontaktstelle und Inhaltsmoderation" : "Contact point and content moderation",
@@ -148,7 +151,7 @@ export function legalDocument(
       email,
     ];
     const provider = controller(de);
-    if (phone) provider.paragraphs.push((de ? "Telefon: " : "Phone: ") + phone);
+    provider.links = [...(provider.links ?? []), phone];
     if (kind === "withdrawal")
       return {
         title: de ? "Widerrufsbelehrung" : "Withdrawal information",
@@ -268,7 +271,7 @@ export function legalDocument(
   if (kind === "imprint") {
     return {
       title: de ? "Impressum" : "Legal notice",
-      updated: "2026-11-11",
+      updated: "2026-12-25",
       sections: [
         controller(de),
         {
@@ -278,7 +281,6 @@ export function legalDocument(
             de
               ? "Angaben gemäß § 5 Digitale-Dienste-Gesetz (DDG)."
               : "Provider information under section 5 of the German Digital Services Act (DDG).",
-            (de ? "Telefon: " : "Phone: ") + (phone ?? "+49 151 14082801"),
             de
               ? "Wirtschafts-Identifikationsnummer: DE464473083-00001"
               : "German economic identification number: DE464473083-00001",
@@ -286,15 +288,16 @@ export function legalDocument(
               ? "Wir sind weder bereit noch verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen."
               : "We are neither willing nor obliged to participate in dispute-resolution proceedings before a consumer arbitration board.",
           ],
+          links: [phone],
         },
       ],
     };
   }
   return {
     title: de ? "Datenschutzerklärung" : "Privacy notice",
-    updated: "2026-11-11",
+    updated: "2026-12-25",
     sections: [
-      controller(de),
+      { ...controller(de), links: [email, phone] },
       {
         id: "account",
         title: de ? "Konto, Anmeldung und Sicherheit" : "Account, sign-in and security",
@@ -351,6 +354,37 @@ export function legalDocument(
           { label: "Hetzner privacy", href: "https://www.hetzner.com/legal/privacy-policy/" },
           { label: "Resend privacy", href: "https://resend.com/legal/privacy-policy" },
           { label: "Resend DPA", href: "https://resend.com/legal/dpa" },
+        ],
+      },
+      {
+        id: "phone-ai",
+        title: de
+          ? "Telefonischer Kontakt und KI-Telefonassistenz"
+          : "Telephone contact and AI call assistance",
+        paragraphs: de
+          ? [
+              "Eingehende Anrufe an unser Geschäftstelefon können durch die KI-Telefonassistenz sipgate sona bearbeitet werden. Zu Beginn des Gesprächs weisen wir auf die KI hin. Sie dient der Entgegennahme, Einordnung und Weiterleitung deiner Anfrage zur anschließenden Bearbeitung. Alternativ erreichst du uns zur menschlichen Bearbeitung per E-Mail unter contact@kamilunavo.com.",
+              "Dabei können Rufnummer, Zeitpunkt und Dauer des Anrufs, technische Verbindungsdaten sowie die von dir genannten Kontakt- und Anliegendaten verarbeitet werden. Gesprochene Inhalte können in Text (Transkripte) umgewandelt und zur Erstellung einer Gesprächszusammenfassung sowie einer passenden Rückmeldung verarbeitet werden. Die Zusammenfassung wird für die Bearbeitung im sipgate-Konto bereitgestellt. Bitte übermittle keine Passwörter, Zahlungsdaten oder unnötigen sensiblen Angaben.",
+              "Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO bei vertraglichen oder vorvertraglichen Anfragen; für sonstige Anliegen Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse an erreichbarer und effizienter Anfragebearbeitung). Die KI trifft keine ausschließlich automatisierten Entscheidungen mit rechtlicher oder ähnlich erheblicher Wirkung. Es besteht eine alternative Kontaktmöglichkeit per E-Mail.",
+              "Für den KI-Telefondienst ist sipgate GmbH, Gladbacher Str. 74, 40219 Düsseldorf, Auftragsverarbeiter. Nach Angaben von sipgate werden Anrufdaten in der EU bzw. im EWR verarbeitet; die eingesetzten Unterauftragnehmer und deren Aufgaben sind in der veröffentlichten Liste aufgeführt. sipgate verwendet die Gesprächsinhalte nach eigenen Angaben nicht zum Training von KI-Modellen. Weitere Informationen findest du unter den nachstehenden Links.",
+              "Gesprächsdaten und Gesprächszusammenfassungen dienen der Bearbeitung des Anliegens. Die Speicherdauer richtet sich nach diesem Zweck und gegebenenfalls gesetzlichen Aufbewahrungspflichten bzw. erforderlicher Rechtsverfolgung. Zur Auskunft oder Löschung und für weitere Informationen zur konkreten Verarbeitung wende dich an contact@kamilunavo.com.",
+            ]
+          : [
+              "Incoming calls to our business telephone may be handled by the sipgate sona AI telephone assistant. We identify the AI at the start of the call. It receives, classifies and forwards your enquiry for follow-up. Alternatively, you can email contact@kamilunavo.com for human handling.",
+              "The service may process caller number, call time and duration, technical connection data and the contact and enquiry details you provide. Speech may be converted into text (transcripts) and processed to generate a call summary and an appropriate response. The summary is made available in the sipgate account for follow-up. Please do not disclose passwords, payment information or unnecessary sensitive details.",
+              "The legal basis is Article 6(1)(b) GDPR for contractual or pre-contractual enquiries and Article 6(1)(f) GDPR for other enquiries (our legitimate interest in reachable and efficient enquiry handling). The AI does not make solely automated decisions producing legal or similarly significant effects. Email remains an alternative contact method.",
+              "For the AI telephone service, sipgate GmbH, Gladbacher Str. 74, 40219 Düsseldorf, is a processor. According to sipgate, call data is processed in the EU or EEA; its published list identifies the relevant subprocessors and their tasks. Sipgate states that customer conversations are not used to train AI models. Further information is available from the links below.",
+              "Call data and call summaries are used for enquiry handling. Retention depends on that purpose and, where applicable, statutory retention duties or the need to pursue legal claims. For access, erasure or further information about the particular processing, contact contact@kamilunavo.com.",
+            ],
+        links: [
+          {
+            label: de ? "sipgate sona Datenschutz" : "sipgate sona data protection",
+            href: "https://sona.sipgate.de/dsgvo-ki-telefonie/",
+          },
+          {
+            label: de ? "sipgate Unterauftragnehmer" : "sipgate subprocessors",
+            href: "https://sona.sipgate.de/unterauftragnehmer/",
+          },
         ],
       },
       optionalSection(de, flags),
