@@ -1,14 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { it, expect } from "vitest";
-import { createTestDatabaseClient } from "@sammlerraum/db/test-database";
+import {
+  consumerIntegrationEnabled,
+  createConsumerTestFixture,
+} from "@sammlerraum/db/test-consumer-rights-fixture";
 import { createDsaNoticeService, recordDsaDecision } from "@sammlerraum/domain/consumer/dsa-notice";
 import { createConsumerRightsMailDispatcher } from "./consumer-rights-mail";
 import type { EmailMessage } from "@sammlerraum/email/types";
-const dbUrl = process.env.SAMMLERRAUM_CONSUMER_TEST_DATABASE_URL;
-it.runIf(Boolean(dbUrl))(
+it.runIf(consumerIntegrationEnabled())(
   "persists two simultaneous identical DSA notices once and queues individualized manual decision messages without content changes",
   async () => {
-    const db = createTestDatabaseClient({ databaseUrl: dbUrl! });
+    const isolated = await createConsumerTestFixture();
+    const db = isolated.db;
     const key = randomUUID(),
       input = {
         requestKey: key,
@@ -65,10 +68,7 @@ it.runIf(Boolean(dbUrl))(
         (await db.consumerRightsRequest.findUniqueOrThrow({ where: { id: first.id } })).status,
       ).toBe("RESOLVED");
     } finally {
-      await db.consumerRightsMail.deleteMany({ where: { request: { requestKey: key } } });
-      await db.consumerRightsReview.deleteMany({ where: { request: { requestKey: key } } });
-      await db.consumerRightsRequest.deleteMany({ where: { requestKey: key } });
-      await db.$disconnect();
+      await isolated.cleanup();
     }
   },
 );

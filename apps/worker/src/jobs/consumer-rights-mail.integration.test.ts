@@ -1,13 +1,16 @@
 import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
-import { createTestDatabaseClient } from "@sammlerraum/db/test-database";
+import {
+  consumerIntegrationEnabled,
+  createConsumerTestFixture,
+} from "@sammlerraum/db/test-consumer-rights-fixture";
 import { createConsumerRightsService } from "@sammlerraum/domain/consumer/consumer-rights";
 import { EmailSendError, type EmailMessage } from "@sammlerraum/email/types";
 import { createConsumerRightsMailDispatcher } from "./consumer-rights-mail";
-const databaseUrl = process.env.SAMMLERRAUM_CONSUMER_TEST_DATABASE_URL;
-const test = it.runIf(Boolean(databaseUrl));
+const test = it.runIf(consumerIntegrationEnabled());
 test("durably records exactly one declaration & two mail jobs, dispatches receipt and minimal operator alert", async () => {
-  const db = createTestDatabaseClient({ databaseUrl: databaseUrl! });
+  const isolated = await createConsumerTestFixture();
+  const db = isolated.db;
   const input = {
     requestKey: randomUUID(),
     locale: "de" as const,
@@ -51,15 +54,12 @@ test("durably records exactly one declaration & two mail jobs, dispatches receip
       await db.consumerRightsMail.count({ where: { requestId: first.id, status: "SENT" } }),
     ).toBe(2);
   } finally {
-    await db.consumerRightsMail.deleteMany({
-      where: { request: { requestKey: input.requestKey } },
-    });
-    await db.consumerRightsRequest.deleteMany({ where: { requestKey: input.requestKey } });
-    await db.$disconnect();
+    await isolated.cleanup();
   }
 });
 test("keeps ambiguous SMTP outcomes in durable review rather than silently marking sent", async () => {
-  const db = createTestDatabaseClient({ databaseUrl: databaseUrl! });
+  const isolated = await createConsumerTestFixture();
+  const db = isolated.db;
   const key = randomUUID();
   try {
     const first = await createConsumerRightsService(db, { hmacKey: Buffer.alloc(32, 7) }).submit({
@@ -85,8 +85,6 @@ test("keeps ambiguous SMTP outcomes in durable review rather than silently marki
       await db.consumerRightsMail.count({ where: { requestId: first.id, status: "REVIEW" } }),
     ).toBe(2);
   } finally {
-    await db.consumerRightsMail.deleteMany({ where: { request: { requestKey: key } } });
-    await db.consumerRightsRequest.deleteMany({ where: { requestKey: key } });
-    await db.$disconnect();
+    await isolated.cleanup();
   }
 });

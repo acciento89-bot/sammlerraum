@@ -1,14 +1,17 @@
 import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
-import { createTestDatabaseClient } from "@sammlerraum/db/test-database";
+import {
+  consumerIntegrationEnabled,
+  createConsumerTestFixture,
+} from "@sammlerraum/db/test-consumer-rights-fixture";
 import { createContractConfirmationService } from "./contract-confirmation";
 import { createContractBinding } from "@sammlerraum/billing/consumer-contract-proof";
 import { syntheticContractProof } from "../../../billing/src/testing/signed-contract";
-const url = process.env.SAMMLERRAUM_CONSUMER_TEST_DATABASE_URL;
-it.runIf(Boolean(url))(
+it.runIf(consumerIntegrationEnabled())(
   "stores only a new pending owned contract snapshot, forbids mutation and does not activate or alter billing",
   async () => {
-    const db = createTestDatabaseClient({ databaseUrl: url! });
+    const isolated = await createConsumerTestFixture();
+    const db = isolated.db;
     const subjectId = randomUUID(),
       operationId = randomUUID(),
       requestKey = randomUUID(),
@@ -96,7 +99,7 @@ it.runIf(Boolean(url))(
       await new Promise((resolve) => setTimeout(resolve, 2200));
       expect(await service.hasDeliveredConfirmation(subjectId, operationId)).toBe(true);
     } finally {
-      await db.$disconnect();
+      await isolated.cleanup();
     }
   },
 );

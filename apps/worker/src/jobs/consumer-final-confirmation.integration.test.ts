@@ -1,6 +1,9 @@
 import { randomUUID } from "node:crypto";
 import { expect, it } from "vitest";
-import { createTestDatabaseClient } from "@sammlerraum/db/test-database";
+import {
+  consumerIntegrationEnabled,
+  createConsumerTestFixture,
+} from "@sammlerraum/db/test-consumer-rights-fixture";
 import {
   createConsumerRightsService,
   recordConsumerCompletion,
@@ -9,7 +12,6 @@ import {
   consumerCheckoutAvailable,
   consumerOperatorEmail,
 } from "@sammlerraum/config/consumer-rights";
-const url = process.env.SAMMLERRAUM_CONSUMER_TEST_DATABASE_URL;
 const key = Buffer.alloc(32, 7);
 it("rejects multiple recipients and blocks all new web checkout until actual contract-snapshot implementation", () => {
   expect(
@@ -27,10 +29,11 @@ it("rejects multiple recipients and blocks all new web checkout until actual con
   expect(consumerCheckoutAvailable(all, "MONTHLY")).toBe(false);
   expect(consumerCheckoutAvailable(all, "YEARLY")).toBe(false);
 });
-it.runIf(Boolean(url))(
+it.runIf(consumerIntegrationEnabled())(
   "queues distinct customer completion only after verified identity, including actual effective date",
   async () => {
-    const db = createTestDatabaseClient({ databaseUrl: url! });
+    const isolated = await createConsumerTestFixture();
+    const db = isolated.db;
     const requestKey = randomUUID();
     const input = {
       requestKey,
@@ -74,10 +77,7 @@ it.runIf(Boolean(url))(
       ).toBe(1);
       await expect(finalize()).rejects.toMatchObject({ status: 409 });
     } finally {
-      await db.consumerRightsMail.deleteMany({ where: { request: { requestKey } } });
-      await db.consumerRightsReview.deleteMany({ where: { request: { requestKey } } });
-      await db.consumerRightsRequest.deleteMany({ where: { requestKey } });
-      await db.$disconnect();
+      await isolated.cleanup();
     }
   },
 );
