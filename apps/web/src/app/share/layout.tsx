@@ -5,6 +5,9 @@ import type { ReactNode } from "react";
 import { headers } from "next/headers";
 import { selectLocale } from "../../i18n/routing";
 import "../globals.css";
+import "../collector-design.css";
+import "../collector-hub.css";
+import "../museum-archive.css";
 export const metadata: Metadata = {
   title: "Sammlerraum · Geteilte Auswahl",
   robots: { index: false, follow: false },
@@ -17,7 +20,7 @@ export default async function ShareLayout({ children }: { children: ReactNode })
   const messages = await getMessages({ locale });
   return (
     <html lang={locale}>
-      <body>
+      <body data-sammlerraum-theme="museum">
         <NextIntlClientProvider locale={locale} messages={messages}>
           {children}
         </NextIntlClientProvider>

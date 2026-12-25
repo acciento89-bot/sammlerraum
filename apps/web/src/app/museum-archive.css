@@ -1,0 +1,886 @@
+/* Editorial museum visual system, shared by public, account, collection, share and legal routes. */
+:root {
+  --museum-serif: Georgia, "Times New Roman", serif;
+  --museum-brass: #86500d;
+  --museum-brass-dark: #633b0a;
+  --museum-burgundy: #662d35;
+  --museum-teal: #294d48;
+  --ink: #30271f;
+  --muted: #685c4d;
+  --paper: #f7f1e5;
+  --surface: #fffcf6;
+  --line: #d7c8b3;
+  --accent: #86500d;
+  --green: #6b400c;
+  --hub-navy: #3b2b22;
+  --hub-gold: #e8c588;
+}
+body[data-sammlerraum-theme="museum"] {
+  background: var(--paper);
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.55;
+}
+[data-sammlerraum-theme="museum"] h1,
+[data-sammlerraum-theme="museum"] h2,
+[data-sammlerraum-theme="museum"] h3,
+[data-sammlerraum-theme="museum"] .brand strong {
+  font-family: var(--museum-serif);
+  letter-spacing: -0.02em;
+}
+[data-sammlerraum-theme="museum"] .eyebrow {
+  color: var(--museum-brass-dark);
+}
+[data-sammlerraum-theme="museum"] :focus-visible {
+  outline-color: var(--museum-teal);
+}
+.collector-platform-header {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.collector-platform-header .header-inner,
+.collector-platform-header.workspace-header .header-inner {
+  width: min(1440px, calc(100% - 48px));
+  min-height: 84px;
+  gap: 22px;
+  padding: 12px 0;
+}
+.collector-platform-header .brand {
+  align-self: center;
+  flex: 0 0 auto;
+  width: auto;
+  background: none;
+  color: var(--ink);
+  padding: 0;
+  gap: 12px;
+}
+.collector-platform-header .brand strong {
+  font-size: clamp(24px, 2.8vw, 34px);
+  line-height: 1.1;
+  font-weight: 700;
+  color: var(--ink);
+}
+.collector-platform-header .brand small {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 5px;
+}
+.collector-platform-header .brand-mark {
+  color: var(--museum-brass);
+  width: 36px;
+  height: auto;
+}
+.collector-platform-header .brand-mark svg {
+  width: 34px;
+  height: 38px;
+}
+.collector-platform-header .header-tools {
+  gap: 16px;
+  margin-left: auto;
+  padding: 0;
+}
+.header-notifications {
+  color: var(--muted);
+}
+.collector-platform-header .header-account {
+  width: auto;
+  min-width: 40px;
+  height: 42px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  color: var(--ink);
+  border: 0;
+  border-radius: 4px;
+  text-decoration: none;
+  padding: 6px;
+}
+.collector-platform-header .header-account span {
+  font-size: 12px;
+  font-weight: 650;
+}
+.collector-platform-header .language-nav a {
+  font-size: 12px;
+  color: var(--muted);
+}
+.collector-platform-header .language-nav a[aria-current="page"] {
+  background: #e8dac4;
+  color: var(--museum-brass-dark);
+}
+.hub-search {
+  flex: 1;
+  min-width: 150px;
+  max-width: 560px;
+  border-radius: 5px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  box-shadow: none;
+  padding: 11px 15px;
+}
+.hub-search svg {
+  color: var(--museum-brass-dark);
+}
+.hub-search span {
+  color: var(--muted);
+  font-size: 12px;
+}
+.museum-register {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  background: var(--museum-brass);
+  color: #fff;
+  border-radius: 5px;
+  padding: 9px 16px;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.museum-register:hover,
+.hub-gold-button:hover {
+  background: var(--museum-brass-dark);
+  color: #fff;
+}
+.museum-public-navigation,
+.collector-hub .hub-sidebar {
+  background: var(--paper);
+  border-bottom: 1px solid var(--line);
+  color: var(--ink);
+  padding: 0;
+}
+.museum-public-navigation,
+.collector-hub .hub-sidebar nav {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 5px 16px;
+}
+.museum-public-navigation > a,
+.collector-hub .hub-sidebar nav > a {
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+  border-radius: 3px;
+  min-height: 44px;
+  padding: 9px 13px;
+  white-space: normal;
+  text-decoration: none;
+  text-align: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.collector-hub .hub-sidebar nav > a svg {
+  height: 17px;
+  width: 17px;
+  color: var(--museum-brass);
+}
+.museum-public-navigation > a:hover,
+.collector-hub .hub-sidebar nav > a:hover {
+  background: #e8dac4;
+}
+.museum-public-navigation [aria-current="page"],
+.collector-hub .hub-sidebar nav > a[aria-current="page"] {
+  color: var(--museum-brass-dark);
+  background: #eadcc7;
+  box-shadow: none;
+}
+.collector-hub .hub-sidebar-invite,
+.collector-hub .hub-sidebar-foot {
+  display: none;
+}
+.collector-hub {
+  display: block;
+  max-width: none;
+  min-height: auto;
+}
+.collector-hub .hub-main {
+  width: min(1440px, calc(100% - 48px));
+  margin: auto;
+  padding: 28px 0 42px;
+}
+.collector-hub .hub-welcome {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1fr);
+  align-items: stretch;
+  min-height: 360px;
+  background: #efe4d2;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}
+.collector-hub .hub-welcome::after {
+  display: none;
+}
+.collector-hub .hub-welcome-copy {
+  max-width: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(22px, 4vw, 58px);
+}
+.collector-hub .hub-kicker {
+  color: var(--museum-brass-dark);
+  font-size: 11px;
+  margin: 0 0 14px;
+  letter-spacing: 0.13em;
+}
+.collector-hub .hub-welcome h1 {
+  font: 700 clamp(38px, 4vw, 64px) / 1.04 var(--museum-serif);
+  letter-spacing: -0.035em;
+  color: var(--ink);
+  max-width: 16ch;
+  margin: 0 0 22px;
+}
+.collector-hub .hub-welcome-copy > p:not(.hub-kicker) {
+  font-size: 17px;
+  color: var(--muted);
+  line-height: 1.55;
+  margin-bottom: 24px;
+  max-width: 45ch;
+}
+.hub-archive-actions {
+  display: flex;
+  align-items: stretch;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.hub-archive-secondary,
+.collector-hub .hub-gold-button,
+.collector-hub .hub-dark-button {
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 10px 15px;
+  text-decoration: none;
+}
+.collector-hub .hub-gold-button,
+.collector-hub .hub-dark-button {
+  background: var(--museum-brass);
+  color: white;
+}
+.hub-archive-secondary {
+  color: var(--museum-teal);
+  border: 1px solid var(--museum-teal);
+  background: transparent;
+}
+.hub-archive-secondary:hover {
+  background: var(--museum-teal);
+  color: white;
+}
+.hub-archive-mosaic {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+  grid-template-rows: 1fr 1fr;
+  min-width: 0;
+  min-height: 0;
+  height: clamp(360px, 33vw, 460px);
+  gap: 3px;
+  background: #d7c8b3;
+  overflow: hidden;
+}
+.hub-archive-mosaic img {
+  display: block;
+  object-fit: cover;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+.hub-archive-mosaic img:first-child {
+  grid-row: 1/3;
+}
+.hub-category-card.museum-category-shelf {
+  margin: 30px 0 0;
+  padding: 0 0 26px;
+  border-bottom: 1px solid var(--line);
+}
+.museum-category-shelf h2,
+.hub-feed-panel .hub-panel-heading h2 {
+  font: 700 clamp(25px, 3vw, 36px) / 1.2 var(--museum-serif);
+  margin: 0 0 18px;
+}
+.museum-category-shelf ul {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 13px;
+}
+.museum-category-shelf li {
+  min-width: 0;
+}
+.museum-category-shelf li a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+  padding: 0 0 10px;
+  background: var(--surface);
+  font-size: 15px;
+  font-family: var(--museum-serif);
+  font-weight: 700;
+}
+.museum-category-shelf li a:hover {
+  border-color: var(--museum-brass);
+  background: #eee3cf;
+}
+.museum-category-shelf li a > span {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  border-radius: 0;
+  margin-bottom: 9px;
+  background: #dfcbb1;
+}
+.museum-category-shelf li a > span img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.museum-category-shelf li a > svg:last-child {
+  display: none;
+}
+.museum-category-shelf .hub-all-categories {
+  display: flex;
+  width: fit-content;
+  margin: 18px auto 0;
+  border: 1px solid var(--museum-teal);
+  border-radius: 4px;
+  background: none;
+  color: var(--museum-teal);
+  font-size: 13px;
+  min-height: 44px;
+  justify-content: center;
+}
+.collector-hub .hub-benefits {
+  padding: 24px 0;
+  margin: 0;
+}
+.collector-hub .hub-benefits > a {
+  min-height: 56px;
+  padding: 0 14px;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.collector-hub .hub-benefits > a > svg {
+  color: var(--museum-brass);
+}
+.collector-hub .hub-benefits strong {
+  font-size: 14px;
+}
+.collector-hub .hub-benefits small {
+  font-size: 12px;
+  color: var(--muted);
+  max-width: none;
+}
+.collector-hub .hub-columns {
+  grid-template-columns: minmax(0, 1fr) minmax(220px, 285px);
+  margin: 0;
+  gap: 20px;
+}
+.collector-hub .hub-feed-panel,
+.collector-hub .hub-side-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  padding: 22px;
+}
+.collector-hub .hub-panel-heading {
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 18px;
+}
+.collector-hub .hub-panel-heading p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.collector-hub .hub-story-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+}
+.collector-hub .hub-story {
+  display: flex;
+  flex-direction: column-reverse;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  min-width: 0;
+  background: transparent;
+  gap: 12px;
+}
+.collector-hub .hub-story-image {
+  height: 170px;
+  min-height: 0;
+  border-radius: 3px;
+}
+.collector-hub .hub-story-image img {
+  height: 100%;
+  width: 100%;
+  max-height: none;
+  object-fit: cover;
+}
+.collector-hub .hub-story h3 {
+  font-family: var(--museum-serif);
+  font-size: 20px;
+  line-height: 1.25;
+  color: var(--ink);
+}
+.collector-hub .hub-story-content > p {
+  font-size: 13px;
+  color: var(--muted);
+}
+.collector-hub .hub-author-mark {
+  color: var(--museum-brass);
+  background: #eadcc7;
+}
+.collector-hub .hub-story-meta small,
+.collector-hub .hub-small-print {
+  color: var(--muted);
+}
+.collector-hub .hub-story-link,
+.collector-hub .hub-panel-heading > a {
+  color: var(--museum-burgundy);
+  font-size: 12px;
+}
+.collector-hub .hub-real-community {
+  background: #f1e7d6;
+  border-color: var(--line);
+  border-radius: 4px;
+}
+.collector-hub .hub-real-community > svg,
+.collector-hub .hub-side-icon {
+  color: var(--museum-brass);
+  background: #eadcc7;
+}
+.collector-hub .hub-tip {
+  background: #f2e3c9;
+  border-color: var(--line);
+  border-radius: 5px;
+}
+.collector-hub .hub-tip h2,
+.collector-hub .hub-small-print,
+.collector-hub .hub-tip p,
+.collector-hub .hub-tip a {
+  font-size: 13px;
+}
+.collector-hub .hub-side-card p {
+  font-size: 14px;
+  color: var(--muted);
+}
+/* Protected workspace retains all existing controls, visibility and status states. */
+.workspace-sidebar,
+.workspace-mobile-menu .workspace-navigation {
+  background: #3b2b22;
+  color: #fffcf6;
+}
+.workspace-label,
+.workspace-nav-group > p {
+  color: #e7cda6;
+}
+.workspace-label .status-dot {
+  background: #e0bb70;
+  box-shadow: 0 0 0 4px #624a35;
+}
+.workspace-navigation a,
+.workspace-mobile-menu .workspace-navigation a {
+  color: #f9eee0;
+}
+.workspace-navigation a:hover {
+  background: #604632;
+}
+.workspace-navigation a[aria-current="page"],
+.workspace-mobile-menu .workspace-navigation a[aria-current="page"] {
+  background: #86500d;
+  color: #fff;
+}
+.workspace-private {
+  background: #544031;
+  color: #fffcf6;
+}
+.workspace-private span {
+  color: #e6d3bc;
+}
+.workspace-main .management-heading h1,
+.workspace-main .account-heading h1 {
+  font-family: var(--museum-serif);
+  font-weight: 700;
+}
+.primary-link,
+.form-stack button:not(.secondary-button):not(.danger-button),
+.search-actions button:not(.secondary-button) {
+  background: var(--museum-brass);
+  border-color: var(--museum-brass);
+  color: #fff;
+}
+.primary-link:hover,
+.form-stack button:not(.secondary-button):not(.danger-button):hover {
+  background: var(--museum-brass-dark);
+}
+.workspace-main .management-card,
+.workspace-main .dashboard-content > section,
+.auth-card,
+.marketing-card,
+.billing-shell .management-card,
+.shared-shell {
+  background: var(--surface);
+  border-color: var(--line);
+}
+.workspace-main .management-card,
+.workspace-main .dashboard-content > section,
+.auth-card,
+.marketing-card {
+  border-radius: 6px;
+  box-shadow: none;
+}
+.workspace-quick-actions a:first-child {
+  background: var(--museum-brass);
+  border-color: var(--museum-brass);
+}
+.workspace-main .management-nav a[aria-current="page"],
+.community-navigation a[aria-current="page"] {
+  background: #eadcc7;
+  color: var(--museum-brass-dark);
+  border-color: var(--line);
+}
+.community-hero {
+  background:
+    linear-gradient(100deg, #452f25eb, #662d35cc),
+    url("/art/community-hero.webp") center/cover;
+  border-radius: 6px;
+}
+.community-hero h1,
+.community-empty h2,
+.community-dialog h2,
+.community-wish-card h2,
+.auth-visual-copy h2 {
+  font-family: var(--museum-serif);
+}
+.auth-visual::after {
+  background: linear-gradient(0deg, #38291fe6, #38291f00 80%);
+}
+.site-footer {
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 13px;
+}
+@media (max-width: 1050px) {
+  .collector-platform-header .header-inner,
+  .collector-platform-header.workspace-header .header-inner {
+    gap: 12px;
+  }
+  .collector-platform-header .header-tools {
+    gap: 8px;
+  }
+  .collector-hub .hub-welcome-copy {
+    padding: 28px;
+  }
+  .collector-hub .hub-columns {
+    grid-template-columns: 1fr;
+  }
+  .collector-hub .hub-context {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .museum-category-shelf ul {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
+  .collector-platform-header .header-inner,
+  .collector-platform-header.workspace-header .header-inner {
+    width: calc(100% - 26px);
+    min-height: 0;
+    gap: 10px;
+    padding: 12px 0;
+  }
+  .collector-platform-header .brand strong {
+    font-size: 25px;
+  }
+  .collector-platform-header .brand small {
+    font-size: 10px;
+  }
+  .collector-platform-header .brand-mark {
+    width: 28px;
+  }
+  .collector-platform-header .brand-mark svg {
+    width: 27px;
+    height: 30px;
+  }
+  .collector-platform-header .header-tools {
+    margin-left: 0;
+    flex: 1 1 100%;
+    justify-content: space-between;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+  .collector-platform-header .language-nav {
+    display: flex;
+  }
+  .collector-platform-header .header-account {
+    font-size: 12px;
+  }
+  .museum-register {
+    font-size: 11px;
+    min-height: 40px;
+    padding: 8px 11px;
+  }
+  .hub-search {
+    order: 4;
+    flex: 1 1 100%;
+    width: 100%;
+    max-width: none;
+    min-width: 0;
+    padding: 9px 12px;
+  }
+  .hub-search > span {
+    display: block;
+  }
+  .museum-public-navigation,
+  .collector-hub .hub-sidebar nav {
+    display: flex;
+    justify-content: flex-start;
+    align-items: stretch;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+    padding: 5px 13px;
+  }
+  .museum-public-navigation > a,
+  .collector-hub .hub-sidebar nav > a {
+    flex: 0 0 auto;
+    font-size: 12px;
+    min-height: 44px;
+    padding: 8px 12px;
+  }
+  .collector-hub .hub-main {
+    width: calc(100% - 26px);
+    padding-top: 16px;
+  }
+  .collector-hub .hub-welcome {
+    grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
+  }
+  .collector-hub .hub-welcome-copy {
+    padding: 24px 20px;
+  }
+  .collector-hub .hub-welcome h1 {
+    font-size: clamp(32px, 9vw, 43px);
+    max-width: none;
+    margin-bottom: 16px;
+  }
+  .collector-hub .hub-welcome-copy > p:not(.hub-kicker) {
+    font-size: 15px;
+    margin-bottom: 18px;
+  }
+  .hub-archive-actions {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hub-archive-mosaic {
+    min-height: 180px;
+    height: clamp(180px, 55vw, 280px);
+  }
+  .museum-category-shelf {
+    margin-top: 23px;
+    padding-bottom: 20px;
+  }
+  .museum-category-shelf ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+  .museum-category-shelf li a {
+    font-size: 14px;
+  }
+  .collector-hub .hub-benefits {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px 0;
+    padding: 20px 0;
+  }
+  .collector-hub .hub-benefits > a {
+    padding: 0 7px;
+    gap: 7px;
+  }
+  .collector-hub .hub-benefits strong,
+  .collector-hub .hub-benefits small {
+    font-size: 12px;
+  }
+  .collector-hub .hub-story-list,
+  .collector-hub .hub-context {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .collector-hub .hub-feed-panel,
+  .collector-hub .hub-side-card {
+    padding: 15px;
+  }
+  .collector-hub .hub-story-image {
+    height: 180px;
+  }
+  .collector-hub .hub-story {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+  }
+  .collector-hub .hub-panel-heading > a {
+    font-size: 11px;
+    max-width: 110px;
+  }
+  .site-footer {
+    width: calc(100% - 26px);
+  }
+}
+
+.legal-page {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  margin-block: 24px;
+  border-radius: 6px;
+}
+@media (max-width: 680px) {
+  .legal-page {
+    margin: 18px 13px;
+  }
+}
+
+/* Explicit two-row mobile header grid prevents the register action from crowding sign-in. */
+.museum-header-locale {
+  flex: 0 0 auto;
+}
+@media (max-width: 680px) {
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .header-inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 40px auto;
+    grid-template-areas: "brand search locale" "tools tools tools";
+    gap: 8px 7px;
+    align-items: center;
+    width: calc(100% - 24px);
+    margin: auto;
+    padding: 10px 0;
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .brand {
+    grid-area: brand;
+    min-width: 0;
+    padding: 0;
+    gap: 6px;
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .brand strong {
+    font-size: clamp(20px, 5.7vw, 25px);
+    white-space: nowrap;
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .brand-mark {
+    width: 24px;
+    flex: 0 0 24px;
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .brand-mark svg {
+    width: 24px;
+    height: 28px;
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .brand small {
+    display: none;
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .hub-search {
+    grid-area: search;
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    width: 40px;
+    height: 40px;
+    max-width: 40px;
+    padding: 8px;
+    border: 1px solid var(--line);
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .hub-search > span {
+    display: none;
+  }
+  .museum-header-locale {
+    grid-area: locale;
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .language-nav {
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 2px;
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .language-nav a {
+    display: grid;
+    place-items: center;
+    font-size: 0;
+    padding: 0;
+    min-width: 30px;
+    height: 40px;
+  }
+  body[data-sammlerraum-theme="museum"]
+    .collector-platform-header
+    .language-nav
+    a:first-child::after {
+    content: "DE";
+    font-size: 11px;
+  }
+  body[data-sammlerraum-theme="museum"]
+    .collector-platform-header
+    .language-nav
+    a:last-child::after {
+    content: "EN";
+    font-size: 11px;
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .header-tools {
+    grid-area: tools;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.35fr);
+    gap: 8px;
+    align-items: stretch;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header.workspace-header .header-tools {
+    grid-template-columns: 40px minmax(0, 1fr);
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .header-notifications {
+    display: grid;
+    place-items: center;
+    height: 44px;
+    width: 40px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .header-account {
+    min-width: 0;
+    width: 100%;
+    height: 44px;
+    justify-content: center;
+    white-space: nowrap;
+    gap: 5px;
+    border: 1px solid var(--line);
+    padding: 4px;
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .header-account > svg {
+    width: 18px;
+    height: 18px;
+    flex: 0 0 18px;
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .header-account span {
+    font-size: 12px;
+  }
+  body[data-sammlerraum-theme="museum"] .collector-platform-header .museum-register {
+    min-width: 0;
+    width: 100%;
+    height: 44px;
+    white-space: nowrap;
+    padding: 6px 4px;
+    font-size: 11px;
+  }
+}

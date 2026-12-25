@@ -26,13 +26,15 @@ test("reference layout, public destinations, DE/EN and mobile navigation", async
     await expect(
       page.getByRole("heading", {
         level: 1,
-        name: locale === "de" ? "Willkommen im Sammlerraum!" : "Welcome to Sammlerraum!",
+        name:
+          locale === "de" ? "Deine Sammlung. Deine Geschichten." : "Your collection. Your stories.",
       }),
     ).toBeVisible();
     await expect
       .poll(() =>
         page
-          .locator(".hub-welcome > img")
+          .locator(".hub-archive-mosaic > img")
+          .first()
           .evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0),
       )
       .toBe(true);

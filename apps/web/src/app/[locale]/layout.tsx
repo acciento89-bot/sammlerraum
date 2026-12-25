@@ -13,6 +13,7 @@ import { legalHref } from "../../seo/legal-routes";
 import "../globals.css";
 import "../collector-design.css";
 import "../collector-hub.css";
+import "../museum-archive.css";
 
 type Props = {
   children: ReactNode;
@@ -44,7 +45,7 @@ export default async function LocaleLayout({ children, params }: Props) {
 
   return (
     <html lang={locale}>
-      <body>
+      <body data-sammlerraum-theme="museum">
         <NextIntlClientProvider messages={messages}>
           <a className="skip-link" href="#main-content">
             {t("home")}
