@@ -219,10 +219,32 @@ test("compiled community endpoints bind real cookies, enforce current public vis
     expect((await moderationListing.json()).reports).toEqual(
       expect.arrayContaining([expect.objectContaining({ id: reportReceipt.id })]),
     );
+    const moderationUrl = `/api/v1/moderation/comments/${comment.id}`;
+    const hideStatement = {
+      basis: "TERMS",
+      basisDetail: "Synthetic published community rule against spam",
+      facts: "Synthetic reviewed comment was reported as spam",
+    };
+    const restoreStatement = {
+      basis: "TERMS",
+      basisDetail: "Synthetic published community appeal rule",
+      facts: "Synthetic reviewed comment was cleared after review",
+    };
     expect(
       (
-        await actor.post(`/api/v1/moderation/comments/${comment.id}`, {
+        await actor.post(moderationUrl, {
           data: { action: "HIDE", reason: "Owned browser review" },
+        })
+      ).status(),
+    ).toBe(400);
+    expect((await (await owner.get(commentsUrl)).json()).comments).toHaveLength(1);
+    expect(
+      await db.consumerRightsRequest.count({ where: { kind: "DSA_MOD", affectedUserId: ids[0] } }),
+    ).toBe(0);
+    expect(
+      (
+        await actor.post(moderationUrl, {
+          data: { action: "HIDE", reason: "Owned browser review", statement: hideStatement },
         })
       ).status(),
     ).toBe(200);
@@ -232,11 +254,48 @@ test("compiled community endpoints bind real cookies, enforce current public vis
     );
     expect(
       (
-        await actor.post(`/api/v1/moderation/comments/${comment.id}`, {
+        await actor.post(moderationUrl, {
           data: { action: "RESTORE", reason: "Owned restriction lifted" },
         })
       ).status(),
+    ).toBe(400);
+    expect((await (await owner.get(commentsUrl)).json()).comments).toEqual([]);
+    expect(
+      (
+        await actor.post(moderationUrl, {
+          data: {
+            action: "RESTORE",
+            reason: "Owned restriction lifted",
+            statement: restoreStatement,
+          },
+        })
+      ).status(),
     ).toBe(200);
+    expect((await (await owner.get(commentsUrl)).json()).comments).toHaveLength(1);
+    const statements = await db.consumerRightsRequest.findMany({
+      where: { kind: "DSA_MOD", affectedUserId: ids[0] },
+      include: { deliveries: true },
+    });
+    expect(statements).toHaveLength(2);
+    for (const [action, statement] of [
+      ["RESTRICTED", hideStatement],
+      ["RESTORED", restoreStatement],
+    ] as const) {
+      const record = statements.find((row) => row.receipt.includes(statement.basisDetail));
+      expect(record?.declaration).toMatchObject({ commentId: comment.id, action, ...statement });
+      expect(record?.receipt).toContain(statement.facts);
+      expect(record?.receipt).not.toContain("Own browser test report");
+      expect(record?.deliveries).toEqual(
+        expect.arrayContaining([
+          expect.objectContaining({ kind: "OPERATOR" }),
+          expect.objectContaining({
+            kind: "STATEMENT",
+            targetEmail: `${ids[0]}@example.invalid`,
+            messageText: record?.receipt,
+          }),
+        ]),
+      );
+    }
 
     expect(
       (await db.communityReport.findFirstOrThrow({ where: { commentId: comment.id } })).reporterId,
