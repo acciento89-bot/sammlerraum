@@ -19,7 +19,7 @@ export function KamilunavoProducts({ locale }: { locale: "de" | "en" }) {
       body: de
         ? "Praktische Helfer für Technik, Organisation und die kleinen Aufgaben im Alltag."
         : "Practical tools for technical work, organisation and everyday tasks.",
-      path: "/products#products",
+      path: "/products/apps",
       icon: "grid" as const,
       action: de ? "Apps ansehen" : "Explore apps",
     },
@@ -28,7 +28,7 @@ export function KamilunavoProducts({ locale }: { locale: "de" | "en" }) {
       body: de
         ? "Entdecke unsere Spiele und finde deine nächste kleine Herausforderung."
         : "Discover our games and find your next little challenge.",
-      path: "/products#games",
+      path: "/products/games",
       icon: "spark" as const,
       action: de ? "Spiele entdecken" : "Explore games",
     },
