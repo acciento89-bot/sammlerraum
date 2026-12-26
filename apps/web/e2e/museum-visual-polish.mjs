@@ -46,6 +46,16 @@ async function checkShared(page, expectedLocale, label, width) {
       header: css(".collector-platform-header", "backgroundColor"),
       paper: css("body", "backgroundColor"),
       footer: css(".site-footer", "fontSize"),
+      consumerTargets: [...document.querySelectorAll(".site-footer .consumer-rights-links a")].map(
+        (link) => {
+          const bounds = link.getBoundingClientRect();
+          return {
+            display: getComputedStyle(link).display,
+            width: bounds.width,
+            height: bounds.height,
+          };
+        },
+      ),
       account: rect(".header-account"),
       accountText: rect(".header-account span"),
       register: rect(".museum-register"),
@@ -90,6 +100,16 @@ async function checkShared(page, expectedLocale, label, width) {
     (parseFloat(values.authPadding) < 18 || !values.authFont.includes("Georgia"))
   )
     errors.push("auth card presentation");
+  if (
+    values.consumerTargets.length !== 3 ||
+    values.consumerTargets.some(
+      (target) =>
+        !["inline-flex", "flex"].includes(target.display) ||
+        target.height < 32 ||
+        target.width < 24,
+    )
+  )
+    errors.push("footer consumer-rights tap targets");
   if (values.scrollWidth > values.viewport + 1) errors.push("document overflow");
   if (values.nav !== null && values.nav !== "flex") errors.push("public navigation layout");
   routeResults.push({ label, expectedLocale, width, values, errors });
@@ -175,7 +195,39 @@ try {
             };
           };
           const st = (s, p) => getComputedStyle(document.querySelector(s))[p];
+          const luminance = (value) => {
+            const match = value.match(
+              /^rgb\(\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?),\s*(\d+(?:\.\d+)?)\s*\)$/u,
+            );
+            if (!match) throw new Error("Opaque RGB required for contrast measurement: " + value);
+            const rgb = match.slice(1).map((part) => {
+              const c = Number(part) / 255;
+              return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+            });
+            return rgb[0] * 0.2126 + rgb[1] * 0.7152 + rgb[2] * 0.0722;
+          };
+          const contrast = (text, surface) => {
+            const foreground = st(text, "color");
+            const background = st(surface, "backgroundColor");
+            const [low, high] = [luminance(foreground), luminance(background)].sort(
+              (a, b) => a - b,
+            );
+            return { foreground, background, ratio: (high + 0.05) / (low + 0.05) };
+          };
           return {
+            contrastHero: contrast(".hub-welcome-copy > p:not(.hub-kicker)", ".hub-welcome"),
+            contrastCommunity: contrast(".hub-real-community p", ".hub-real-community"),
+            contrastPrivacy: contrast(".hub-side-note", ".hub-side-card:has(.hub-side-note)"),
+            consumerTargets: [
+              ...document.querySelectorAll(".site-footer .consumer-rights-links a"),
+            ].map((link) => {
+              const bounds = link.getBoundingClientRect();
+              return {
+                display: getComputedStyle(link).display,
+                width: bounds.width,
+                height: bounds.height,
+              };
+            }),
             brand: r(".collector-platform-header .brand"),
             account: r(".header-account"),
             accountText: r(".header-account span"),
@@ -243,6 +295,22 @@ try {
         if (metrics.searchRadius !== "5px") bad.push("search capsule");
         if (metrics.scrollWidth > metrics.viewport + 1) bad.push("document overflow");
         if (!metrics.images) bad.push("images not loaded");
+        if (
+          metrics.contrastHero.ratio < 5 ||
+          metrics.contrastCommunity.ratio < 5 ||
+          metrics.contrastPrivacy.ratio < 4.5
+        )
+          bad.push("computed WCAG contrast");
+        if (
+          metrics.consumerTargets.length !== 3 ||
+          metrics.consumerTargets.some(
+            (target) =>
+              !["inline-flex", "flex"].includes(target.display) ||
+              target.height < 32 ||
+              target.width < 24,
+          )
+        )
+          bad.push("footer consumer-rights tap targets");
         results.push({ locale, width, ...metrics, bad });
         if (bad.length) failures.push(locale + " " + width + ": " + bad.join(", "));
         if (isLoopback) {
