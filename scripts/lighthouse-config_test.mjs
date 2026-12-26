@@ -33,7 +33,8 @@ import { readFileSync } from "node:fs";
 const readCss = (name) =>
   readFileSync(new URL("../apps/web/src/app/" + name, import.meta.url), "utf8");
 const museum = readCss("museum-archive.css");
-const hub = readCss("collector-hub.css");
+const themeBody = 'body[data-sammlerraum-theme="museum"]';
+const themeRoot = "html:has(> " + themeBody + ")";
 const declarations = (css, target, property) => {
   const pattern = /([^{}]+)\{([^{}]*)\}/gu;
   let result;
@@ -44,9 +45,23 @@ const declarations = (css, target, property) => {
   }
   return result;
 };
+const museumDeclaration = (selector, property) => {
+  const result = declarations(museum, themeBody + " " + selector, property);
+  assert.notEqual(
+    result,
+    undefined,
+    "Missing scoped museum declaration: " + selector + " / " + property,
+  );
+  return result;
+};
 const resolveColor = (value) => {
   const token = value?.match(/^var\((--[a-z-]+)\)$/u);
-  return token ? declarations(museum, ":root", token[1]) : value;
+  if (!token) return value;
+  const rootValue = declarations(museum, themeRoot, token[1]);
+  const bodyValue = declarations(museum, themeBody, token[1]);
+  assert.notEqual(rootValue, undefined, "Missing scoped root palette token: " + token[1]);
+  assert.equal(bodyValue, rootValue, "Root/body museum palette divergence: " + token[1]);
+  return bodyValue;
 };
 function luminance(color) {
   assert.match(color ?? "", /^#[0-9a-f]{6}$/iu, "Expected explicit six-digit color");
@@ -61,18 +76,12 @@ function luminance(color) {
 }
 test("museum homepage community and privacy note normal text has WCAG AA contrast on its actual surfaces", () => {
   const pairs = [
-    [
-      ".hub-real-community p",
-      ".collector-hub .hub-real-community p",
-      ".collector-hub .hub-real-community",
-    ],
-    [".hub-side-note", ".collector-hub .hub-side-note", ".collector-hub .hub-side-card"],
+    [".collector-hub .hub-real-community p", ".collector-hub .hub-real-community"],
+    [".collector-hub .hub-side-note", ".collector-hub .hub-side-card"],
   ];
-  for (const [fallback, selector, surface] of pairs) {
-    const foreground = resolveColor(
-      declarations(museum, selector, "color") ?? declarations(hub, fallback, "color"),
-    );
-    const background = resolveColor(declarations(museum, surface, "background"));
+  for (const [selector, surface] of pairs) {
+    const foreground = resolveColor(museumDeclaration(selector, "color"));
+    const background = resolveColor(museumDeclaration(surface, "background"));
     const sorted = [luminance(foreground), luminance(background)].sort((a, b) => a - b);
     const contrast = (sorted[1] + 0.05) / (sorted[0] + 0.05);
     assert.ok(
@@ -87,20 +96,20 @@ test("actual museum hero and community copy cannot inherit a competing root pale
     [".collector-hub .hub-welcome-copy > p:not(.hub-kicker)", ".collector-hub .hub-welcome"],
     [".collector-hub .hub-real-community p", ".collector-hub .hub-real-community"],
   ]) {
-    const token = declarations(museum, selector, "color");
+    const token = museumDeclaration(selector, "color");
     assert.equal(token, "var(--museum-copy-muted)", selector);
     for (const name of ["globals.css", "collector-hub.css", "collector-design.css"]) {
       assert.equal(readCss(name).includes("--museum-copy-muted:"), false, name);
     }
     const fg = luminance(resolveColor(token));
-    const bg = luminance(resolveColor(declarations(museum, surface, "background")));
+    const bg = luminance(resolveColor(museumDeclaration(surface, "background")));
     assert.ok((Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05) >= 5, selector);
   }
 });
 test("footer consumer-rights links have standalone, comfortably-sized tap targets", () => {
-  assert.equal(declarations(museum, ".consumer-rights-links a", "display"), "inline-flex");
-  assert.ok(parseInt(declarations(museum, ".consumer-rights-links a", "min-height"), 10) >= 32);
-  assert.ok(parseInt(declarations(museum, ".consumer-rights-links a", "min-width"), 10) >= 24);
+  assert.equal(museumDeclaration(".consumer-rights-links a", "display"), "inline-flex");
+  assert.ok(parseInt(museumDeclaration(".consumer-rights-links a", "min-height"), 10) >= 32);
+  assert.ok(parseInt(museumDeclaration(".consumer-rights-links a", "min-width"), 10) >= 24);
 });
 
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
